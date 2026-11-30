@@ -48,6 +48,10 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
       console.error("[email] provider rejected", response.status, detail.slice(0, 200));
 
       if (response.status === 403) {
+        const lowered = detail.toLowerCase();
+        if (lowered.includes("not verified") || lowered.includes("verify your domain")) {
+          return { ok: false, error: "the sending domain is not verified in Resend yet" };
+        }
         return {
           ok: false,
           error: "the provider only allows the account owner until a sending domain is verified",
