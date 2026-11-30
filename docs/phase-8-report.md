@@ -1,7 +1,7 @@
 # Phase 8 — Guarantors and collateral
 
 **Date:** 28 November 2026
-**Status:** Complete. Resend is configured and delivery is proven to the account owner; verifying a sending domain is the only step left to email other recipients.
+**Status:** Complete. Resend delivers from `no-reply@1kdaily.iamayb.site` on the custom domain; SPF/DMARC records are still pending full verification but do not block sending.
 **Evidence:** `tools/db/phase8-tests.mjs` — 41/41 assertions. Browser journey (Playwright, local build): 11/11 — invite, accept, add collateral, upload, verify. Existing suites unaffected: 46/46 RLS, 5/5 loans, 10/10 repayments.
 
 ---
@@ -80,9 +80,11 @@ bucket → risk officer verifies from the queue. 11/11 checks, with the database
 confirming `verified` + `held` and a `pending` document.
 
 Email and scheduling: a real message was delivered through Resend to the account
-owner (`sent`), a third-party recipient was refused and recorded as `failed` with
-the provider's reason, and the cron route returned `401` without the secret and
-`200` with it.
+owner (`sent`), a third-party recipient was refused while the account was in test
+mode and recorded as `failed` with the provider's reason, and after the custom
+sending domain was added a production invitation to a third-party address was
+accepted and recorded as `sent`. The cron route returned `401` without the secret
+and `200` with it.
 
 Each case runs inside a transaction that is rolled back, so no fixture data or
 temporary role grants survive.
@@ -103,7 +105,7 @@ temporary role grants survive.
 
 ## 4. Remaining
 
-1. **Verify a sending domain.** The Resend key is configured and delivery is proven to the account owner. Until a domain is verified at `resend.com/domains`, Resend only accepts the account's own address; invitations to anyone else are recorded as `failed` with that reason, and the share link is used instead. After verification, change `EMAIL_FROM` in Vercel to the branded address.
+1. **Finish SPF and DMARC at Namecheap.** Resend reports "Partially verified": DKIM is live and sending works, but the SPF TXT on `1kdaily` and DMARC TXT on `_dmarc.1kdaily` are still missing. Adding them improves inbox placement.
 2. **Retention purge is scheduled** — daily at 03:15 UTC via Vercel Cron (`/api/cron/purge-collateral-documents`, bearer `CRON_SECRET`). No manual run is needed; `tools/db/purge-collateral-documents.mjs` remains for ad-hoc dry runs.
 3. Notification preferences (email/SMS per event) belong to the notification phase; the in-app record already exists.
 4. Surface guarantor and collateral status in `/admin/risk` as well as the loans queue.
