@@ -78,6 +78,72 @@ export async function POST(request: Request) {
     return new Response("ignored", { status: 200 });
   }
 
+  // Repayments are confirmed through their own intent, never by treating a
+  // contribution lookup as a catch-all. A reference belongs to exactly one kind.
+  const { data: intent } = await admin
+    .from("loan_repayment_intents")
+    .select("id, reference, amount_kobo, status")
+    .eq("reference", reference)
+    .maybeSingle();
+
+  if (intent) {
+    const finish = async (status: "processed" | "ignored" | "failed", message: string) => {
+      await admin
+        .from("payment_provider_events")
+        .update({ status, processed_at: new Date().toISOString() })
+        .eq("provider", "paystack")
+        .eq("event_id", eventId);
+      return new Response(message, { status: 200 });
+    };
+
+    if (intent.status === "confirmed") return finish("processed", "already confirmed");
+
+    let verified;
+    try {
+      verified = await verifyTransaction(reference);
+    } catch (verifyError) {
+      console.error(
+        "[webhook] repayment verify failed",
+        verifyError instanceof Error ? verifyError.message.slice(0, 120) : "unknown",
+      );
+      return finish("failed", "verify failed");
+    }
+
+    if (verified.status !== "success") {
+      await admin.rpc("fail_repayment", {
+        p_intent_id: intent.id,
+        p_failure_code: `provider_${verified.status}`,
+      });
+      return finish("ignored", "not successful");
+    }
+
+    if (
+      verified.currency !== "NGN" ||
+      verified.amountKobo !== BigInt(intent.amount_kobo)
+    ) {
+      await admin.rpc("fail_repayment", {
+        p_intent_id: intent.id,
+        p_failure_code: "amount_mismatch",
+      });
+      return finish("failed", "amount mismatch");
+    }
+
+    const { error: confirmError } = await admin.rpc("confirm_repayment", {
+      p_intent_id: intent.id,
+      p_provider_reference: verified.reference,
+      p_paid_kobo: String(verified.amountKobo),
+      p_channel: verified.channel,
+      p_paid_at: verified.paidAt ?? new Date().toISOString(),
+    });
+
+    if (confirmError) {
+      console.error("[webhook] repayment confirmation failed", confirmError.code ?? "unknown");
+      return finish("failed", "confirmation failed");
+    }
+
+    return finish("processed", "ok");
+  }
+
   const { data: contribution, error: contributionError } = await admin
     .from("savings_contributions")
     .select("id, reference, amount_kobo, status, user_id")
