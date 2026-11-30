@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f8fc" />
+    <title>You are offline · 1kDaily</title>
+    <style>
+      :root { color-scheme: light; --bg:#f6f8fc; --card:#fff; --text:#172033; --muted:#64748b; --brand:#15803d; --line:#e4e9f2; }
+      @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#0a1120; --card:#111a2e; --text:#e7ecf7; --muted:#9aa8c0; --brand:#6ee7b7; --line:#22304a; } }
+      * { box-sizing: border-box; }
+      body { margin:0; min-height:100dvh; display:grid; place-items:center; background:var(--bg); color:var(--text); font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif; padding:24px; }
+      main { width:100%; max-width:30rem; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:32px; text-align:center; box-shadow:0 18px 50px -30px rgba(11,23,57,.4); }
+      .mark { display:inline-grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#0b1739; }
+      h1 { font-size:1.25rem; margin:20px 0 8px; letter-spacing:-.02em; }
+      p { color:var(--muted); font-size:.875rem; line-height:1.65; margin:0 0 20px; }
+      button { background:var(--brand); color:#fff; border:0; border-radius:999px; padding:11px 20px; font:600 .875rem inherit; cursor:pointer; }
+      small { display:block; margin-top:20px; color:var(--muted); font-size:.6875rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <rect x="8" y="18" width="3.5" height="6" rx="1.75" fill="#10B981" fill-opacity=".55"/>
+          <rect x="14.25" y="14" width="3.5" height="10" rx="1.75" fill="#10B981" fill-opacity=".82"/>
+          <rect x="20.5" y="9.5" width="3.5" height="14.5" rx="1.75" fill="#34D399"/>
+          <circle cx="22.25" cy="6.6" r="2" fill="#F5B942"/>
+        </svg>
+      </span>
+      <h1>You are offline</h1>
+      <p>
+        Reconnect to load your dashboard. Your balances and records are unaffected — they live in
+        the ledger, not in this page, and nothing is shown here from a stale cache.
+      </p>
+      <button type="button" onclick="location.reload()">Try again</button>
+      <small>1kDaily — Save Daily, Build Capacity</small>
+    </main>
+  </body>
+</html>

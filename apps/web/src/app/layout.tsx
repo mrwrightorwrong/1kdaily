@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SplashScreen } from "@/components/brand/splash-screen";
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -80,6 +81,7 @@ export default function RootLayout({ children }: { readonly children: React.Reac
         </a>
         {children}
         <SplashScreen />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

@@ -11,7 +11,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-60 lg:flex-col lg:bg-ink-900">
+    <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-60 lg:flex-col lg:bg-[#0B1739]">
       <div className="flex h-16 items-center border-b border-white/10 px-5">
         <Logo tone="dark" size="sm" href="/admin" />
       </div>

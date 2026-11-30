@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 /** Highest phase whose features are live; higher-phase items show a marker. */
-export const CURRENT_PHASE = 11;
+export const CURRENT_PHASE = 12;
 
 export type NavItem = {
   readonly label: string;
