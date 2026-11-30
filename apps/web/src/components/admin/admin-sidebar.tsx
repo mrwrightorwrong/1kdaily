@@ -53,8 +53,8 @@ export function AdminSidebar() {
             Phase {CURRENT_PHASE}
           </p>
           <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-white/50">
-            Guarantors, collateral and loan servicing are live. Notification and support screens
-            arrive in later phases.
+            Analytics, guarantors, collateral and loan servicing are live. Notification preferences
+            and support screens arrive in later phases.
           </p>
           <Link
             href="/app"

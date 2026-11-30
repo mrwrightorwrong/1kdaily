@@ -4,7 +4,7 @@
 
 A daily savings and credit-eligibility platform for the Nigerian market. Built in gated phases; see [`docs/phase-2-report.md`](docs/phase-2-report.md) for current status.
 
-> **Status: Phase 4 (first increment) — double-entry ledger and Paystack test-mode payments.**
+> **Status: Phase 10 — admin analytics, product configuration and verified loan repayments.**
 > The money core is live and tested; a successful sandbox payment still needs to be completed once to prove the credit path end-to-end.
 > BVN and NIN are never stored: the database has no column that can hold one.
 
@@ -137,11 +137,7 @@ Deferred: CSP, rate limiting beyond auth defaults, TOTP enrolment screen, custom
 
 ## What is intentionally not here yet
 
-- Contributions, the double-entry ledger, reconciliation (Phase 4)
-- Withdrawals (Phase 5)
-- Loan eligibility, applications, disbursement, repayment (Phases 6–9)
-- Admin analytics beyond the identity queue and plan catalogue (Phase 10)
-- Notification delivery and support (Phase 11)
+- Notification preferences, SMS delivery and support screens (Phase 11)
 - Service worker / offline caching (Phase 12)
 
 ---

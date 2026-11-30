@@ -9,6 +9,7 @@ import {
   LifeBuoy,
   Percent,
   PiggyBank,
+  Package,
   Receipt,
   Settings,
   Shield,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 
 /** Highest phase whose features are live; higher-phase items show a marker. */
-export const CURRENT_PHASE = 9;
+export const CURRENT_PHASE = 10;
 
 export type NavItem = {
   readonly label: string;
@@ -97,4 +98,5 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Risk", href: "/admin/risk", icon: TrendingUp, phase: 10 },
   { label: "Reports", href: "/admin/reports", icon: FileText, phase: 10 },
   { label: "Settings", href: "/admin/settings", icon: Settings, phase: 10 },
+  { label: "Products", href: "/admin/products", icon: Package, phase: 10 },
 ];

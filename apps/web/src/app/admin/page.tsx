@@ -1,35 +1,30 @@
-import { ArrowRight, Info, ShieldCheck } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { Money } from "@/components/finance/money";
 import {
   Badge,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  EmptyState,
-  buttonVariants,
 } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
-import { createSupabaseServerClient } from "@/server/supabase/server";
+import { getAdminAnalytics } from "@/server/admin/analytics";
 import { getPermissions, requireUser } from "@/server/auth/session";
+import { createSupabaseServerClient } from "@/server/supabase/server";
 
-const KPIS = [
-  { label: "Registered users", note: "identity" },
-  { label: "Verified users", note: "KYC" },
-  { label: "Active savers", note: "savings" },
-  { label: "Eligible savings", note: "ledger" },
-  { label: "Active loans", note: "credit" },
-  { label: "Outstanding principal", note: "credit" },
-  { label: "Recon. exceptions", note: "finance" },
-  { label: "Platform revenue", note: "finance" },
-] as const;
+export const metadata: Metadata = { title: "Portfolio overview", robots: { index: false } };
 
-const QUEUES = [
-  { label: "Withdrawal requests", detail: "Awaiting finance approval" },
-  { label: "Loan applications", detail: "Awaiting credit review" },
-  { label: "KYC backlog", detail: "Awaiting verification" },
-  { label: "Reconciliation exceptions", detail: "Awaiting investigation" },
-] as const;
+function display(value: bigint | number | null, format: "count" | "money"): React.ReactNode {
+  if (value === null) {
+    return <span className="text-[1rem] text-subtle">Restricted</span>;
+  }
+  if (format === "money") {
+    return <Money value={BigInt(value)} decimals={0} />;
+  }
+  return <span>{Number(value).toLocaleString("en-NG")}</span>;
+}
 
 export default async function AdminOverviewPage() {
   await requireUser();
@@ -43,6 +38,17 @@ export default async function AdminOverviewPage() {
     pendingIdentity = (data ?? []).length;
   }
 
+  const { kpis, queues, flow } = await getAdminAnalytics(permissions);
+  const openQueues = queues.reduce(
+    (total, queue) => total + (queue.count ?? 0),
+    0,
+  );
+  const maxFlow = flow.reduce(
+    (max, day) =>
+      max > day.disbursed && max > day.repaid ? max : day.disbursed > day.repaid ? day.disbursed : day.repaid,
+    0n,
+  );
+
   return (
     <div className="animate-rise">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -51,19 +57,10 @@ export default async function AdminOverviewPage() {
             Portfolio overview
           </h1>
           <p className="mt-1 text-[0.8125rem] text-muted">
-            Operations, credit and finance health — every figure traceable to a query.
+            Operations, credit and finance health — every figure below comes from a database query.
           </p>
         </div>
-        <Badge variant="neutral">No data layer connected</Badge>
-      </div>
-
-      <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-warn-500/25 bg-warn-50 p-3.5">
-        <Info className="mt-0.5 size-4 shrink-0 text-warn-500" strokeWidth={2} aria-hidden />
-        <p className="text-[0.75rem] leading-relaxed text-[#7a5300]">
-          Identity verification, savings, withdrawals and loan servicing are live. The remaining
-          operations screens arrive in later phases; their placeholders are intentionally empty
-          rather than populated with sample figures.
-        </p>
+        <Badge variant="success">Live queries</Badge>
       </div>
 
       {canReadKyc ? (
@@ -92,13 +89,15 @@ export default async function AdminOverviewPage() {
       ) : null}
 
       <section aria-label="Key metrics" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {KPIS.map((kpi) => (
-          <Card key={kpi.label} className="p-4">
+        {kpis.map((kpi) => (
+          <Card key={kpi.key} className="p-4">
             <p className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-subtle">
               {kpi.label}
             </p>
-            <p className="mt-2 text-[1.5rem] font-semibold leading-none text-line-strong">—</p>
-            <p className="mt-2 text-[0.625rem] text-subtle">Source: {kpi.note}</p>
+            <p className="mt-2 text-[1.375rem] font-semibold leading-none text-ink-900">
+              {display(kpi.value, kpi.format)}
+            </p>
+            <p className="mt-2 text-[0.625rem] text-subtle">Source: {kpi.source}</p>
           </Card>
         ))}
       </section>
@@ -109,22 +108,26 @@ export default async function AdminOverviewPage() {
             <div>
               <CardTitle>Operational queues</CardTitle>
               <p className="mt-1 text-[0.75rem] text-muted">
-                Work that needs a human decision, oldest first.
+                Work waiting on a human decision. Restricted queues are not counted.
               </p>
             </div>
-            <Badge variant="neutral">0 open</Badge>
+            <Badge variant={openQueues === 0 ? "success" : "warning"}>{openQueues} open</Badge>
           </CardHeader>
           <CardContent>
             <ul className="divide-y divide-line">
-              {QUEUES.map((queue) => (
-                <li key={queue.label} className="flex items-center justify-between gap-3 py-3">
+              {queues.map((queue) => (
+                <li key={queue.key} className="flex items-center justify-between gap-3 py-3">
                   <div>
                     <p className="text-[0.8125rem] font-medium text-ink-900">{queue.label}</p>
                     <p className="text-[0.6875rem] text-muted">{queue.detail}</p>
                   </div>
-                  <span className="rounded-full bg-canvas px-2.5 py-1 text-[0.6875rem] font-semibold text-subtle ring-1 ring-line">
-                    0
-                  </span>
+                  <Link
+                    href={queue.href}
+                    className="inline-flex items-center gap-2 rounded-full bg-canvas px-2.5 py-1 text-[0.6875rem] font-semibold text-subtle ring-1 ring-line transition-colors hover:text-brand-700"
+                  >
+                    {queue.count === null ? "Restricted" : queue.count}
+                    <ArrowRight className="size-3" aria-hidden />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -135,31 +138,58 @@ export default async function AdminOverviewPage() {
           <CardHeader>
             <div>
               <CardTitle>Originations vs repayments</CardTitle>
-              <p className="mt-1 text-[0.75rem] text-muted">Portfolio cash flow, by period.</p>
+              <p className="mt-1 text-[0.75rem] text-muted">
+                Last 7 days, from ledger 1200 (loan receivable) entries.
+              </p>
             </div>
           </CardHeader>
           <CardContent>
-            <EmptyState
-              icon={ArrowRight}
-              title="Awaiting financial data"
-              description="This chart reads from loan, repayment and ledger tables once Phase 4 and Phase 9 are live."
-              action={
-                <Link
-                  href="/admin/finance"
-                  className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
-                >
-                  Finance module
-                </Link>
-              }
-            />
+            {maxFlow === 0n ? (
+              <p className="py-12 text-center text-[0.8125rem] text-muted">
+                No disbursements or repayments in the last seven days.
+              </p>
+            ) : (
+              <div className="flex h-44 items-end gap-2">
+                {flow.map((day) => (
+                  <div key={day.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                    <div className="flex h-full w-full items-end justify-center gap-1">
+                      <span
+                        className={cn("w-1/3 rounded-t bg-brand-600")}
+                        style={{
+                          height: `${Math.max(2, Number((day.disbursed * 100n) / maxFlow))}%`,
+                        }}
+                        title={`Disbursed ₦${(Number(day.disbursed) / 100).toLocaleString("en-NG")}`}
+                      />
+                      <span
+                        className={cn("w-1/3 rounded-t bg-gold-500")}
+                        style={{
+                          height: `${Math.max(2, Number((day.repaid * 100n) / maxFlow))}%`,
+                        }}
+                        title={`Repaid ₦${(Number(day.repaid) / 100).toLocaleString("en-NG")}`}
+                      />
+                    </div>
+                    <span className="text-[0.5625rem] text-subtle">
+                      {new Date(day.day).toLocaleDateString("en-NG", { day: "numeric", month: "short" })}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-3 flex items-center gap-4 text-[0.625rem] text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-sm bg-brand-600" /> Disbursed
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-sm bg-gold-500" /> Repaid
+              </span>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       <p className="mt-6 text-[0.625rem] leading-relaxed text-subtle">
-        Access requires staff authentication and permission-based authorisation. Identity decisions
-        are audited with the actor, reason and previous state. Separation of duties governs financial
-        approvals in later phases.
+        Metrics are scoped to your permissions: {permissions.length === 0 ? "none granted" : permissions.join(", ")}.
+        No sample figures are shown where data is unavailable.
       </p>
     </div>
   );
