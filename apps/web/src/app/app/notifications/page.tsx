@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BellRing } from "lucide-react";
+import { NotificationPreferencesForm, type PreferenceRow } from "@/components/notifications/preferences-form";
 import { Badge, Button, Card, CardContent } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { relativeTime, type NotificationRow } from "@/lib/notifications";
@@ -9,16 +10,32 @@ import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; error?: string }>;
+}) {
+  const query = await searchParams;
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("notifications")
-    .select("id, kind, title, body, href, read_at, created_at")
-    .order("read_at", { ascending: true, nullsFirst: true })
-    .order("created_at", { ascending: false })
-    .limit(50);
+  const [{ data }, { data: preferenceData }] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id, kind, title, body, href, read_at, created_at")
+      .order("read_at", { ascending: true, nullsFirst: true })
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("notification_preferences")
+      .select("category, channel, enabled, reminder_time")
+      .limit(40),
+  ]);
 
   const items = (data ?? []) as NotificationRow[];
+  const preferences = (preferenceData ?? []) as PreferenceRow[];
+  const reminderTime =
+    ((preferenceData ?? []) as Array<{ reminder_time: string | null }>).find(
+      (row) => row.reminder_time,
+    )?.reminder_time ?? "08:00";
   const unread = items.filter((item) => !item.read_at).length;
 
   return (
@@ -40,6 +57,30 @@ export default async function NotificationsPage() {
           </form>
         ) : null}
       </div>
+
+      {query.saved ? (
+        <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-[0.75rem] text-brand-800">
+          Preferences saved.
+        </div>
+      ) : null}
+      {query.error ? (
+        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]">
+          {query.error}
+        </div>
+      ) : null}
+
+      <Card>
+        <CardContent className="space-y-3 py-4">
+          <div>
+            <h2 className="text-[0.9375rem] font-semibold text-ink-900">Delivery preferences</h2>
+            <p className="mt-1 text-[0.75rem] leading-relaxed text-muted">
+              In-app notices are always on for security. Email and SMS are sent only where allowed;
+              offers require your explicit opt-in.
+            </p>
+          </div>
+          <NotificationPreferencesForm rows={preferences} reminderTime={reminderTime} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-0">

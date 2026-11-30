@@ -17,7 +17,7 @@ export function AdminSidebar() {
       </div>
 
       <nav aria-label="Administration" className="flex-1 overflow-y-auto px-3 py-4 no-scrollbar">
-        <p className="px-3 pb-2 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-white/35">
+        <p className="px-3 pb-2 text-[0.5625rem] font-semibold uppercase tracking-[0.16em] text-[#ffffff9e]">
           Operations
         </p>
         <ul className="space-y-0.5">
@@ -35,7 +35,7 @@ export function AdminSidebar() {
                     "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[0.8125rem] font-medium transition-colors",
                     active
                       ? "bg-white/10 text-white ring-1 ring-inset ring-white/10"
-                      : "text-white/55 hover:bg-white/5 hover:text-white",
+                      : "text-[#ffffffd1] hover:bg-white/5 hover:text-white",
                   )}
                 >
                   <item.icon className="size-4 shrink-0" strokeWidth={1.9} aria-hidden />
@@ -49,12 +49,12 @@ export function AdminSidebar() {
 
       <div className="border-t border-white/10 p-3">
         <div className="rounded-xl bg-white/5 p-3 ring-1 ring-inset ring-white/10">
-          <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-white/40">
+          <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-[#ffffff9e]">
             Phase {CURRENT_PHASE}
           </p>
-          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-white/50">
-            Analytics, guarantors, collateral and loan servicing are live. Notification preferences
-            and support screens arrive in later phases.
+          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-[#ffffffc7]">
+            Analytics, notifications, support and loan servicing are live. Offline caching arrives
+            in a later phase.
           </p>
           <Link
             href="/app"

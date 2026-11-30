@@ -4,7 +4,7 @@
 
 A daily savings and credit-eligibility platform for the Nigerian market. Built in gated phases; see [`docs/phase-2-report.md`](docs/phase-2-report.md) for current status.
 
-> **Status: Phase 10 — admin analytics, product configuration and verified loan repayments.**
+> **Status: Phase 11 — notification preferences, messaging and support.**
 > The money core is live and tested; a successful sandbox payment still needs to be completed once to prove the credit path end-to-end.
 > BVN and NIN are never stored: the database has no column that can hold one.
 
@@ -137,7 +137,6 @@ Deferred: CSP, rate limiting beyond auth defaults, TOTP enrolment screen, custom
 
 ## What is intentionally not here yet
 
-- Notification preferences, SMS delivery and support screens (Phase 11)
 - Service worker / offline caching (Phase 12)
 
 ---

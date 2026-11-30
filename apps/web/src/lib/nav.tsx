@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 /** Highest phase whose features are live; higher-phase items show a marker. */
-export const CURRENT_PHASE = 10;
+export const CURRENT_PHASE = 11;
 
 export type NavItem = {
   readonly label: string;
@@ -99,4 +99,5 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Reports", href: "/admin/reports", icon: FileText, phase: 10 },
   { label: "Settings", href: "/admin/settings", icon: Settings, phase: 10 },
   { label: "Products", href: "/admin/products", icon: Package, phase: 10 },
+  { label: "Support", href: "/admin/support", icon: LifeBuoy, phase: 11 },
 ];

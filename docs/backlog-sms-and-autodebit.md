@@ -3,6 +3,10 @@
 Captured from the updated `Application Plan.txt` (SMS section, lines 2646–4067) and a product
 request from the operator. Neither is in Phase 4's scope; this file exists so neither is lost.
 
+**Phase 11 status (1 December 2026):** the preferences table, templates, outbox, Termii adapter
+and delivery dispatcher are built. Not yet built: provider delivery webhooks, cost/budget
+monitoring, bulk sending and live SMS (requires credentials). Auto-debit remains undecided below.
+
 ---
 
 ## SMS gateway — Phase 11
