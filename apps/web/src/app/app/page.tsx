@@ -10,6 +10,7 @@ import { MilestoneCard } from "@/components/dashboard/milestone-card";
 import { PlanProgressCard } from "@/components/dashboard/plan-progress-card";
 import { SavingsHero } from "@/components/dashboard/savings-hero";
 import { UpdatesCard } from "@/components/dashboard/updates-card";
+import { getDashboardActivity } from "@/server/dashboard/activity";
 import { Badge, buttonVariants } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import type { NotificationRow } from "@/lib/notifications";
@@ -32,21 +33,23 @@ export default async function OverviewPage() {
 
   const today = todayBusinessDate();
   const supabase = await createSupabaseServerClient();
-  const [verifications, identity, plans, unreadResult, unreadCountResult] = await Promise.all([
-    getVerificationStatuses(),
-    getIdentitySummary(),
-    getPlans(today),
-    supabase
-      .from("notifications")
-      .select("id, kind, title, body, href, read_at, created_at")
-      .is("read_at", null)
-      .order("created_at", { ascending: false })
-      .limit(3),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
-  ]);
+  const [verifications, identity, plans, unreadResult, unreadCountResult, activity] =
+    await Promise.all([
+      getVerificationStatuses(),
+      getIdentitySummary(),
+      getPlans(today),
+      supabase
+        .from("notifications")
+        .select("id, kind, title, body, href, read_at, created_at")
+        .is("read_at", null)
+        .order("created_at", { ascending: false })
+        .limit(3),
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null),
+      getDashboardActivity(profile.id),
+    ]);
 
   const unread = (unreadResult.data ?? []) as NotificationRow[];
   const unreadCount = unreadCountResult.count ?? unread.length;
@@ -133,7 +136,7 @@ export default async function OverviewPage() {
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <PlanProgressCard entry={primaryPlan} />
-            <GrowthCard />
+            <GrowthCard points={activity.growth} />
           </div>
           <div className="space-y-4 lg:col-span-5">
             <CalendarCard days={calendarDays} hasPlans={current.length > 0} />
@@ -143,7 +146,7 @@ export default async function OverviewPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <EligibilityCard eligibleSavingsKobo={accumulated} />
-          <ActivityCard />
+          <ActivityCard items={activity.activity} />
         </div>
       </div>
 

@@ -53,8 +53,8 @@ export function AdminSidebar() {
             Phase {CURRENT_PHASE}
           </p>
           <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-[#ffffffc7]">
-            Analytics, notifications, support and loan servicing are live. Offline caching arrives
-            in a later phase.
+            All planned phases are live. Offline caching is active; financial data is never served
+            from cache.
           </p>
           <Link
             href="/app"

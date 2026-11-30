@@ -168,7 +168,7 @@ export default async function AdminLoansPage({
             Approval and disbursement are separate permissions; one officer cannot do both.
           </p>
         </div>
-        <Badge variant="danger">Restricted</Badge>
+        <Badge variant="neutral">Staff only</Badge>
       </div>
 
       {query.error ? (

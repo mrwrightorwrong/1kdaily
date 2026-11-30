@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { readonly children: Rea
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-canvas/95 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <span className="text-[0.8125rem] font-semibold text-ink-900">Operations console</span>
-            <Badge variant="danger">Restricted</Badge>
+            <Badge variant="neutral">Staff console</Badge>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden text-[0.6875rem] text-subtle sm:block">{user.email}</span>

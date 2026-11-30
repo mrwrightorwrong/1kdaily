@@ -58,7 +58,7 @@ export default async function AdminSectionPage({
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">{item.label}</h1>
           <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-muted">{copy}</p>
         </div>
-        <Badge variant="danger">Restricted · Phase 10</Badge>
+        <Badge variant="neutral">Planned · Phase {item.phase}</Badge>
       </div>
 
       <Card className="mt-6">

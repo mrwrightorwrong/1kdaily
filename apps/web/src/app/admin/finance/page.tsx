@@ -101,7 +101,7 @@ export default async function AdminFinancePage() {
             Verified repayments and reconciliation health. Every figure comes from a ledger query.
           </p>
         </div>
-        <Badge variant="danger">Restricted</Badge>
+        <Badge variant="neutral">Staff only</Badge>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
