@@ -46,6 +46,7 @@
   --color-gold-500: #f5b942;
   --color-gold-100: #fdf3dc;
   --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
   --color-danger-50: #fef2f2;
   --color-warn-500: #f59e0b;
   --color-warn-50: #fffbeb;
@@ -201,8 +202,8 @@
   --kd-canvas: #f6f8fc;
   --kd-surface: #ffffff;
   --kd-body: #172033;
-  --kd-muted: #64748b;
-  --kd-subtle: #94a3b8;
+  --kd-muted: #5b6b80;
+  --kd-subtle: #62718a;
   --kd-line: #e4e9f2;
   --kd-line-strong: #cbd5e1;
   --kd-ink-900: #0b1739;
@@ -236,6 +237,7 @@
 .dark .text-brand-700 { color: #6ee7b7; }
 .dark .text-brand-800 { color: #a7f3d0; }
 .dark .bg-danger-50 { background-color: #3a1618; }
+.dark .text-danger-700 { color: #f6a6a6; }
 .dark .bg-warn-50 { background-color: #3a2c0d; }
 .dark .text-\[\#7a5300\] { color: #f5cf7a; }
 .dark .text-\[\#8f1d1d\] { color: #f6a6a6; }

@@ -48,7 +48,7 @@ function Notice({
           tone === "success"
             ? "mx-auto size-8 text-brand-600"
             : tone === "danger"
-              ? "mx-auto size-8 text-danger-600"
+              ? "mx-auto size-8 text-danger-700"
               : "mx-auto size-8 text-muted"
         }
         strokeWidth={1.7}

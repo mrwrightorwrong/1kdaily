@@ -47,7 +47,7 @@ export function AppTopbar({
         </Link>
         <Link
           href="/app/profile"
-          aria-label="Account"
+          aria-label={`Account menu, ${initials}`}
           className="ml-1 grid size-9 place-items-center rounded-full border border-line bg-ink-900 text-white"
         >
           <span className="text-[0.625rem] font-semibold tracking-wide">{initials}</span>

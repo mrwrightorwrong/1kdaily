@@ -75,7 +75,7 @@ export default async function AdminKycPage() {
       <Card className="mt-4">
         <CardContent className="p-0">
           {error ? (
-            <p className="p-5 text-[0.8125rem] text-danger-600">
+            <p className="p-5 text-[0.8125rem] text-danger-700">
               Could not load the queue: {error.message}
             </p>
           ) : queue.length === 0 ? (

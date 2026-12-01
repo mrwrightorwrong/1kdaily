@@ -44,7 +44,7 @@ export function CollateralDocumentForm({
         />
         <p className="mt-1.5 text-[0.625rem] text-subtle">PDF, JPEG, PNG or WebP · up to 8 MB.</p>
         {state.fieldErrors?.file ? (
-          <p className="mt-1 text-[0.6875rem] font-medium text-danger-600">{state.fieldErrors.file}</p>
+          <p className="mt-1 text-[0.6875rem] font-medium text-danger-700">{state.fieldErrors.file}</p>
         ) : null}
       </div>
 

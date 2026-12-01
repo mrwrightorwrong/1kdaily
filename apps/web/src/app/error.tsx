@@ -23,7 +23,7 @@ export default function GlobalError({
     <main id="main" className="grid min-h-dvh place-items-center px-5 py-16">
       <div className="w-full max-w-md text-center">
         <Logo size="md" href={null} className="justify-center" />
-        <p className="mt-8 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-danger-600">
+        <p className="mt-8 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-danger-700">
           Something went wrong
         </p>
         <h1 className="mt-2 text-[1.75rem] font-semibold tracking-[-0.02em] text-ink-900">

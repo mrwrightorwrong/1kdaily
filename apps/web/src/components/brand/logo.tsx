@@ -62,7 +62,7 @@ export function Logo({
           )}
         >
           1k
-          <span className={tone === "dark" ? "text-brand-300" : "text-brand-600"}>Daily</span>
+          <span className={tone === "dark" ? "text-brand-300" : "text-brand-700"}>Daily</span>
         </span>
       ) : null}
     </span>

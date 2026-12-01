@@ -20,10 +20,10 @@ export type CalendarDay = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-  paid: "bg-brand-600 text-white",
+  paid: "bg-brand-700 text-white",
   partially_paid: "bg-brand-300 text-brand-900",
   grace: "bg-gold-500 text-ink-900",
-  missed: "bg-danger-50 text-danger-600 ring-1 ring-danger-600/30",
+  missed: "bg-danger-50 text-danger-700 ring-1 ring-danger-600/30",
   paused: "bg-ink-900/5 text-subtle ring-1 ring-line",
   skipped: "bg-canvas text-subtle/60",
   scheduled: "bg-surface text-muted ring-1 ring-line",
@@ -133,7 +133,9 @@ export function PlanCalendar({
 
         {cells.map((cell) => {
           const isToday = cell.date === today;
-          const style = cell.status ? STATUS_STYLE[cell.status] : undefined;
+          // Status colours are only applied to days inside the shown month.
+          // Fading a coloured cell with opacity would drop its text below AA.
+          const style = cell.status && cell.inMonth ? STATUS_STYLE[cell.status] : undefined;
 
           return (
             <div
@@ -150,7 +152,6 @@ export function PlanCalendar({
               }
               className={cn(
                 "relative grid aspect-square place-items-center rounded-lg text-[0.625rem] font-medium",
-                cell.inMonth ? "opacity-100" : "opacity-35",
                 style ?? "bg-transparent text-subtle",
                 isToday && "ring-2 ring-ink-900 ring-offset-1",
               )}

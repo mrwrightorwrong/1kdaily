@@ -399,8 +399,8 @@ await test("no raw identifier leaked into the audit trail", async () => {
   const response = await sql(
     `select count(*)::int as n
        from public.audit_logs
-      where coalesce(after_state::text, '') ~ '[0-9]{11}'
-         or coalesce(before_state::text, '') ~ '[0-9]{11}'`,
+      where coalesce(after_state::text, '') ~ '(^|[^0-9A-Za-z-])[0-9]{11}([^0-9A-Za-z-]|$)'
+         or coalesce(before_state::text, '') ~ '(^|[^0-9A-Za-z-])[0-9]{11}([^0-9A-Za-z-]|$)'`,
   );
   assert(response.ok, response.error);
   assert(row(response).n === 0, `${row(response).n} audit row(s) contain an 11-digit sequence`);

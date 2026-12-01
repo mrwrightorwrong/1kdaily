@@ -43,7 +43,7 @@ function FieldWrap({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-[0.6875rem] font-medium text-danger-600">
+        <p id={`${id}-error`} className="mt-1.5 text-[0.6875rem] font-medium text-danger-700">
           {error}
         </p>
       ) : hint ? (
@@ -193,7 +193,7 @@ export function CheckboxField({
         </label>
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-[0.6875rem] font-medium text-danger-600">
+        <p id={`${id}-error`} className="mt-1.5 text-[0.6875rem] font-medium text-danger-700">
           {error}
         </p>
       ) : null}

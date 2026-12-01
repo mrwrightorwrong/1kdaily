@@ -363,7 +363,7 @@ function PlanDayStatus({ status }: { readonly status: string }) {
     paid: { label: "Paid", className: "bg-brand-50 text-brand-700", icon: CircleCheck },
     partially_paid: { label: "Partial", className: "bg-brand-50 text-brand-700", icon: CircleCheck },
     grace: { label: "Grace", className: "bg-gold-100 text-[#7a5605]", icon: CircleDashed },
-    missed: { label: "Missed", className: "bg-danger-50 text-danger-600", icon: CircleDashed },
+    missed: { label: "Missed", className: "bg-danger-50 text-danger-700", icon: CircleDashed },
     paused: { label: "Paused", className: "bg-canvas text-muted", icon: CircleDashed },
     skipped: { label: "Skipped", className: "bg-canvas text-subtle", icon: CircleDashed },
     scheduled: { label: "Scheduled", className: "bg-canvas text-muted", icon: CircleDashed },

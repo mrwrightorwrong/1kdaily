@@ -94,7 +94,7 @@ export const badgeVariants = cva(
         success: "bg-brand-50 text-brand-700",
         neutral: "bg-canvas text-muted ring-1 ring-inset ring-line",
         warning: "bg-warn-50 text-[#8a5a00]",
-        danger: "bg-danger-50 text-danger-600",
+        danger: "bg-danger-50 text-danger-700",
         info: "bg-info-50 text-[#0369a1]",
         gold: "bg-gold-100 text-[#7a5605]",
         outline: "text-ink-900 ring-1 ring-inset ring-ink-900/15",
