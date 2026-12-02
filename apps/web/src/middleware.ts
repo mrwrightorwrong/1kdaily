@@ -5,11 +5,46 @@ import { publicEnv } from "@/lib/env";
 const PROTECTED_PREFIXES = ["/app", "/onboarding", "/admin"] as const;
 const AUTH_PAGES = ["/sign-in", "/sign-up"] as const;
 
+function buildCsp(nonce: string): string {
+  let supabaseHost = "";
+  try {
+    supabaseHost = new URL(publicEnv.supabaseUrl).host;
+  } catch {
+    supabaseHost = "";
+  }
+
+  return [
+    "default-src 'self'",
+    // Next.js applies the nonce to its own scripts and the inline bootstrap.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src 'self'${supabaseHost ? ` https://${supabaseHost} wss://${supabaseHost}` : ""}`,
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
+
 function matchesPrefix(pathname: string, prefixes: readonly string[]): boolean {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 export async function middleware(request: NextRequest) {
+  // Development uses eval and websockets the strict policy would block. The
+  // policy is enforced on production builds, including `next start` locally.
+  const nonce =
+    process.env.NODE_ENV === "production"
+      ? Buffer.from(crypto.randomUUID()).toString("base64")
+      : "";
+  if (nonce) request.headers.set("x-nonce", nonce);
+
   // NEXT_PUBLIC_* values are inlined at build time. If the build ran before the
   // environment was configured they are empty, and throwing here would 500 every
   // route including the marketing site. Degrade instead of taking the site down.
@@ -18,7 +53,9 @@ export async function middleware(request: NextRequest) {
     if (matchesPrefix(pathname, PROTECTED_PREFIXES)) {
       return NextResponse.redirect(new URL("/sign-in", request.url));
     }
-    return NextResponse.next();
+    const response = NextResponse.next({ request });
+    if (nonce) response.headers.set("Content-Security-Policy", buildCsp(nonce));
+    return response;
   }
 
   let response = NextResponse.next({ request });
@@ -70,6 +107,9 @@ export async function middleware(request: NextRequest) {
     return redirect;
   }
 
+  if (nonce) {
+    response.headers.set("Content-Security-Policy", buildCsp(nonce));
+  }
   return response;
 }
 

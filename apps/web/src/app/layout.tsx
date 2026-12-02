@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { SplashScreen } from "@/components/brand/splash-screen";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
@@ -60,12 +61,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { readonly children: React.ReactNode }) {
+export default async function RootLayout({ children }: { readonly children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="en-NG" className={inter.variable} suppressHydrationWarning>
       <head>
         <link rel="preload" as="image" href="/brand/logo-loader.webp" fetchPriority="high" />
         <script
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html:
               "(function(){try{var d=localStorage.getItem('kd-theme')==='dark';document.documentElement.classList.toggle('dark',d);}catch(e){}})();",

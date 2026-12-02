@@ -14,7 +14,7 @@
       .mark { display:inline-grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#0b1739; }
       h1 { font-size:1.25rem; margin:20px 0 8px; letter-spacing:-.02em; }
       p { color:var(--muted); font-size:.875rem; line-height:1.65; margin:0 0 20px; }
-      button { background:var(--brand); color:#fff; border:0; border-radius:999px; padding:11px 20px; font:600 .875rem inherit; cursor:pointer; }
+      button, a.retry { display:inline-block; background:var(--brand); color:#fff; border-radius:999px; padding:11px 20px; font-weight:600; font-size:.875rem; text-decoration:none; }
       small { display:block; margin-top:20px; color:var(--muted); font-size:.6875rem; }
     </style>
   </head>
@@ -33,7 +33,7 @@
         Reconnect to load your dashboard. Your balances and records are unaffected — they live in
         the ledger, not in this page, and nothing is shown here from a stale cache.
       </p>
-      <button type="button" onclick="location.reload()">Try again</button>
+      <a class="retry" href="/app">Try again</a>
       <small>1kDaily — Save Daily, Build Capacity</small>
     </main>
   </body>

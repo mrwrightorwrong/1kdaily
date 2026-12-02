@@ -46,7 +46,30 @@ Audited pages: sign-in, offline, dashboard, loans, repayments, notifications, su
 
 ---
 
-## 3. Suites after the changes
+## 3. Content Security Policy
+
+A nonce-based policy is now enforced on production builds (including `next start`); development stays relaxed because the dev overlay uses eval and websockets.
+
+```
+default-src 'self';
+script-src 'self' 'nonce-…' 'strict-dynamic';
+style-src 'self' 'unsafe-inline';
+img-src 'self' data: blob:;
+font-src 'self';
+connect-src 'self' https://<project>.supabase.co wss://<project>.supabase.co;
+frame-src 'none'; object-src 'none'; base-uri 'self';
+form-action 'self'; frame-ancestors 'none';
+manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests
+```
+
+- Next.js applies the nonce to its framework scripts and inline bootstrap; the theme script carries it explicitly.
+- `style-src 'unsafe-inline'` is deliberate: React style attributes and Next's injected styles cannot be nonced. Scripts do not have that exception.
+- The offline page's inline `onclick` was replaced with a link so it works under the policy.
+- Verified with `securitypolicyviolation` listeners across sign-in, dashboard, plans, loans, notifications, support and five admin screens: **0 violations**, theme toggle, server actions and the service worker all work.
+
+---
+
+## 4. Suites after the changes
 
 | Suite | Result |
 |---|---|
@@ -63,9 +86,9 @@ Audited pages: sign-in, offline, dashboard, loans, repayments, notifications, su
 
 ---
 
-## 4. Known risks, not fixed here
+## 5. Known risks, not fixed here
 
-1. **No CSP.** Next.js inlines bootstrap scripts; a nonce-based policy is a separate change and should be tested against the service worker and Paystack redirect.
+1. **`style-src 'unsafe-inline'`** remains; removing it needs a nonce-aware styling approach.
 2. **Rate limiting** beyond Supabase Auth defaults is still absent on server actions and the cron endpoints (the latter are bearer-protected).
 3. **Resend is partially verified** — DKIM live, SPF/DMARC TXT still missing.
 4. **Termii has no approved sender ID**, so live SMS will fail and be recorded as failed rather than sent.
