@@ -94,6 +94,7 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { label: "Users", href: "/admin/users", icon: Users, phase: 10 },
   { label: "Savings", href: "/admin/savings", icon: PiggyBank, phase: 10 },
   { label: "Loans", href: "/admin/loans", icon: HandCoins, phase: 10 },
+  { label: "Withdrawals", href: "/admin/withdrawals", icon: Wallet, phase: 10 },
   { label: "Finance", href: "/admin/finance", icon: Wallet, phase: 10 },
   { label: "Risk", href: "/admin/risk", icon: TrendingUp, phase: 10 },
   { label: "Reports", href: "/admin/reports", icon: FileText, phase: 10 },
