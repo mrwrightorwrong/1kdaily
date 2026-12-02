@@ -40,13 +40,14 @@ export default async function EligibilityPage({
 }: {
   searchParams: Promise<{ assessed?: string; error?: string }>;
 }) {
-  await requireProfile();
+  const profile = await requireProfile();
   const query = await searchParams;
 
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("loan_eligibility_assessments")
     .select("*")
+    .eq("user_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();

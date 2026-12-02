@@ -37,7 +37,7 @@ export default async function TransactionsPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  await requireProfile();
+  const profile = await requireProfile();
   const { error } = await searchParams;
 
   const supabase = await createSupabaseServerClient();
@@ -46,6 +46,7 @@ export default async function TransactionsPage({
     .select(
       "id, reference, amount_kobo, status, provider, provider_reference, channel, created_at, confirmed_at, plan_id, savings_plans(name)",
     )
+    .eq("user_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(50);
 

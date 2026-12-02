@@ -53,7 +53,7 @@ export default async function RepaymentsPage({
 }: {
   searchParams: Promise<{ paid?: string; pending?: string; error?: string }>;
 }) {
-  await requireProfile();
+  const profile = await requireProfile();
   const query = await searchParams;
   const supabase = await createSupabaseServerClient();
 
@@ -63,11 +63,13 @@ export default async function RepaymentsPage({
       .select(
         "id, application_id, installment_number, due_date, principal_kobo, interest_kobo, total_kobo, paid_kobo, status, loan_applications(reference, status)",
       )
+      .eq("user_id", profile.id)
       .order("due_date", { ascending: true })
       .limit(120),
     supabase
       .from("loan_repayments")
       .select("id, amount_kobo, paid_at, provider_reference, loan_applications(reference)")
+      .eq("user_id", profile.id)
       .order("paid_at", { ascending: false })
       .limit(8),
   ]);

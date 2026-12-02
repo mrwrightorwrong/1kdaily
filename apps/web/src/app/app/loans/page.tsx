@@ -36,7 +36,7 @@ export default async function LoansPage({
 }: {
   searchParams: Promise<{ applied?: string; accepted?: string; expired?: string }>;
 }) {
-  await requireProfile();
+  const profile = await requireProfile();
   const query = await searchParams;
   const supabase = await createSupabaseServerClient();
 
@@ -45,12 +45,14 @@ export default async function LoansPage({
     supabase
       .from("loan_eligibility_assessments")
       .select("eligible, assessed_limit_kobo")
+      .eq("user_id", profile.id)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
     supabase
       .from("loan_applications")
       .select("id, reference, status, requested_amount_kobo, tenor_months, loan_offers(*)")
+      .eq("user_id", profile.id)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),

@@ -11,6 +11,7 @@ import {
   type PlanStatus,
 } from "@1kdaily/core";
 import { createSupabaseServerClient } from "@/server/supabase/server";
+import { getCurrentUser } from "@/server/auth/session";
 
 export type SavingsProduct = {
   readonly id: string;
@@ -120,10 +121,13 @@ export async function getProductByCode(code: string): Promise<SavingsProduct | n
 }
 
 export async function getPlans(today: BusinessDate): Promise<PlanWithProgress[]> {
+  const user = await getCurrentUser();
+  if (!user) return [];
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("savings_plans")
     .select(`${PLAN_COLUMNS}, savings_plan_days(business_date, status, expected_kobo, paid_kobo)`)
+    .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .order("business_date", { referencedTable: "savings_plan_days", ascending: true });
 
@@ -149,11 +153,14 @@ export async function getPlanById(
   planId: string,
   today: BusinessDate,
 ): Promise<PlanWithProgress | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("savings_plans")
     .select(`${PLAN_COLUMNS}, savings_plan_days(business_date, status, expected_kobo, paid_kobo)`)
     .eq("id", planId)
+    .eq("user_id", user.id)
     .order("business_date", { referencedTable: "savings_plan_days", ascending: true })
     .maybeSingle();
 

@@ -3,6 +3,7 @@ import { LifeBuoy, MessageSquare } from "lucide-react";
 import { TicketForm } from "@/components/support/ticket-form";
 import { Badge, Card, CardContent, EmptyState } from "@/components/ui/primitives";
 import { relativeTime } from "@/lib/notifications";
+import { requireProfile } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Help & Support" };
@@ -49,10 +50,12 @@ const STATUS_VARIANT: Record<string, "warning" | "success" | "neutral"> = {
 };
 
 export default async function SupportPage() {
+  const profile = await requireProfile();
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("support_tickets")
     .select("id, reference, category, subject, body, status, reply, replied_at, created_at")
+    .eq("user_id", profile.id)
     .order("created_at", { ascending: false })
     .limit(20);
 

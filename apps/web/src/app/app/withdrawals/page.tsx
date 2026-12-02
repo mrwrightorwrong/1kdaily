@@ -23,7 +23,7 @@ const STATUS_VARIANT: Record<string, "success" | "warning" | "danger" | "neutral
 };
 
 export default async function WithdrawalsPage() {
-  await requireProfile();
+  const profile = await requireProfile();
   await refreshPlanDays();
 
   const supabase = await createSupabaseServerClient();
@@ -48,12 +48,14 @@ export default async function WithdrawalsPage() {
   const { data: accounts } = await supabase
     .from("user_bank_accounts")
     .select("id, bank_name, account_last4, account_name")
+    .eq("user_id", profile.id)
     .eq("status", "active")
     .order("created_at", { ascending: true });
 
   const { data: requests } = await supabase
     .from("withdrawal_requests")
     .select("id, reference, amount_kobo, status, requested_at, decision_reason, savings_plans(name)")
+    .eq("user_id", profile.id)
     .order("requested_at", { ascending: false })
     .limit(20);
 
