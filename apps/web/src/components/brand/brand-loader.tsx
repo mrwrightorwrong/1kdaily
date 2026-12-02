@@ -29,12 +29,12 @@ export function BrandLoader({
   className,
 }: {
   readonly message?: string;
-  readonly size?: "sm" | "md" | "full";
+  readonly size?: "sm" | "md" | "lg" | "full";
   readonly className?: string;
 }) {
   const reduceMotion = useReducedMotion();
   const [artworkReady, setArtworkReady] = useState(false);
-  const width = size === "sm" ? 180 : size === "md" ? 260 : 340;
+  const width = size === "sm" ? 180 : size === "md" ? 260 : size === "lg" ? 380 : 420;
 
   return (
     <div
@@ -70,7 +70,7 @@ export function BrandLoader({
             height={ARTWORK.height}
             unoptimized
             priority
-            sizes="(max-width: 640px) 82vw, 340px"
+            sizes="(max-width: 640px) 82vw, 420px"
             onLoad={() => setArtworkReady(true)}
             className={cn(
               "relative h-full w-full object-contain transition-opacity duration-500",
@@ -80,7 +80,7 @@ export function BrandLoader({
         </span>
       </motion.div>
 
-      <div className="w-56 max-w-[70vw]">
+      <div className={cn("max-w-[70vw]", size === "sm" ? "w-44" : size === "md" ? "w-56" : "w-64")}>
         <div className="h-1 overflow-hidden rounded-full bg-ink-900/10 dark:bg-white/15">
           <motion.div
             className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#064E3B] via-[#16A34A] to-[#10B981]"
@@ -98,6 +98,21 @@ export function BrandLoader({
           {message ?? "Preparing your experience…"}
         </p>
       </div>
+    </div>
+  );
+}
+
+/** Centred brand scene used by route-level loading states. */
+export function PageBrandLoader({
+  message = "Loading…",
+  className,
+}: {
+  readonly message?: string;
+  readonly className?: string;
+}) {
+  return (
+    <div className={cn("flex min-h-[70dvh] items-center justify-center px-4 py-12", className)}>
+      <BrandLoader size="lg" message={message} />
     </div>
   );
 }

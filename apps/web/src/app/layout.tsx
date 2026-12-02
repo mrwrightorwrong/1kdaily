@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { SplashScreen } from "@/components/brand/splash-screen";
+import { NavigationLoader } from "@/components/brand/navigation-loader";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
@@ -84,6 +85,7 @@ export default async function RootLayout({ children }: { readonly children: Reac
           Skip to content
         </a>
         {children}
+        <NavigationLoader />
         <SplashScreen />
         <ServiceWorkerRegistration />
       </body>
