@@ -19,7 +19,12 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return ADMIN_NAV.filter(
-    (item) => item.href !== "/admin" && item.href !== "/admin/loans" && item.href !== "/admin/users" && item.href !== "/admin/withdrawals",
+    (item) =>
+      item.href !== "/admin" &&
+      item.href !== "/admin/loans" &&
+      item.href !== "/admin/users" &&
+      item.href !== "/admin/withdrawals" &&
+      item.href !== "/admin/savings",
   ).map((item) => ({
     section: item.href.replace("/admin/", ""),
   }));
