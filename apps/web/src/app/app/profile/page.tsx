@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CircleCheck, CircleDashed, Lock, ShieldCheck } from "lucide-react";
 import { Money } from "@/components/finance/money";
 import { IdentityForm } from "@/components/onboarding/forms";
+import { PhoneVerification } from "@/components/profile/phone-verification";
 import { UpdateProfileForm } from "@/components/profile/forms";
 import {
   Badge,
@@ -214,6 +215,10 @@ export default async function ProfilePage() {
                   </div>
                 );
               })}
+
+              {phoneStatus !== "verified" ? (
+                <PhoneVerification currentPhone={profile.phone} />
+              ) : null}
 
               <div className="flex items-start gap-2 rounded-xl bg-canvas p-3">
                 <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-700" aria-hidden />
