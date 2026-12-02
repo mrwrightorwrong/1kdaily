@@ -84,24 +84,20 @@ export default async function SavingsPlansPage({
                 />
                 {entry.progress.paidDays === 0 &&
                 ["active", "paused", "pending_activation"].includes(entry.plan.status) ? (
-                  <details className="mt-2 rounded-xl border border-line bg-surface px-3 py-2">
-                    <summary className="cursor-pointer text-[0.6875rem] font-medium text-danger-700">
-                      Remove unused plan
-                    </summary>
-                    <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted">
-                      No payments have been made on this plan. Removing stops its schedule and frees
-                      an active slot; nothing is refunded because nothing was paid.
-                    </p>
-                    <form action={removeUnusedPlanAction} className="mt-2">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2">
+                    <span className="text-[0.625rem] leading-relaxed text-muted">
+                      No payments yet — safe to remove
+                    </span>
+                    <form action={removeUnusedPlanAction}>
                       <input type="hidden" name="plan_id" value={entry.plan.id} />
                       <button
                         type="submit"
                         className={cn(buttonVariants({ variant: "danger", size: "sm" }))}
                       >
-                        Remove plan
+                        Remove unused plan
                       </button>
                     </form>
-                  </details>
+                  </div>
                 ) : null}
               </div>
             ))}
