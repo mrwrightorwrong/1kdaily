@@ -76,6 +76,11 @@ export default async function ProfilePage() {
     year: "numeric",
   });
 
+  // Consents are append-only; show the latest decision per purpose.
+  const latestConsents = Array.from(
+    new Map(consents.map((consent) => [consent.purpose, consent])).values(),
+  );
+
   return (
     <div className="animate-rise space-y-3 lg:space-y-4">
       <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
@@ -294,8 +299,8 @@ export default async function ProfilePage() {
               </dl>
             ) : (
               <p className="text-[0.8125rem] text-muted">
-                No affordability profile on file. It is collected during onboarding and revisited
-                with the eligibility engine in Phase 6.
+                No affordability profile on file. Complete it during onboarding, or update it from
+                the eligibility step before applying for credit.
               </p>
             )}
           </CardContent>
@@ -311,11 +316,11 @@ export default async function ProfilePage() {
             </div>
           </CardHeader>
           <CardContent>
-            {consents.length === 0 ? (
+            {latestConsents.length === 0 ? (
               <p className="text-[0.8125rem] text-muted">No consent records yet.</p>
             ) : (
               <ul className="divide-y divide-line">
-                {consents.map((consent) => (
+                {latestConsents.map((consent) => (
                   <li
                     key={`${consent.purpose}-${consent.granted_at}`}
                     className="flex items-center justify-between gap-3 py-2.5"
@@ -342,6 +347,11 @@ export default async function ProfilePage() {
                 ))}
               </ul>
             )}
+            {consents.length > latestConsents.length ? (
+              <p className="mt-2 text-[0.625rem] text-subtle">
+                {consents.length} records on file; the latest decision per purpose is shown.
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       </div>
