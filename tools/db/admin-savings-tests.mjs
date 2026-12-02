@@ -96,12 +96,12 @@ const attention = await sql(`begin;
   select * from public.admin_savings_overview(null, null, true, 200);
   rollback;`);
 check(
-  "the attention filter returns only live plans with missed or grace days",
+  "the attention filter returns only live plans that are behind or on grace",
   attention.ok && attention.rows.length > 0 &&
     attention.rows.every(
       (p) =>
         ["active", "paused", "suspended"].includes(p.status) &&
-        Number(p.missed_days) + Number(p.grace_days) > 0,
+        (Number(p.missed_days) + Number(p.grace_days) > 0 || BigInt(p.paid_kobo) < BigInt(p.due_kobo)),
     ),
   attention.error ?? JSON.stringify(attention.rows.map((p) => [p.status, p.missed_days, p.grace_days])),
 );
@@ -127,14 +127,19 @@ const reconciled = await sql(`begin;
          (select coalesce(sum(paid_kobo), 0) from _plans) as listed_paid,
          (select paid_kobo from _totals) as total_paid,
          (select coalesce(sum(due_kobo), 0) from _plans) as listed_due,
-         (select due_kobo from _totals) as total_due;
+         (select due_kobo from _totals) as total_due,
+         (select count(*) from _plans
+           where status in ('active', 'paused', 'suspended')
+             and paid_kobo < due_kobo)::int as listed_behind,
+         (select behind_plans from _totals)::int as total_behind;
   rollback;`);
 check(
   "totals equal the sum of the listed plans",
   reconciled.ok &&
     Number(row(reconciled).listed) === Number(row(reconciled).total_plans) &&
     String(row(reconciled).listed_paid) === String(row(reconciled).total_paid) &&
-    String(row(reconciled).listed_due) === String(row(reconciled).total_due),
+    String(row(reconciled).listed_due) === String(row(reconciled).total_due) &&
+    Number(row(reconciled).listed_behind) === Number(row(reconciled).total_behind),
   reconciled.error ?? JSON.stringify(row(reconciled)),
 );
 

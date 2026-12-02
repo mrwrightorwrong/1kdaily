@@ -43,6 +43,7 @@ type Totals = {
   due_kobo: string;
   missed_days: string;
   grace_days: string;
+  behind_plans: string;
 };
 
 const STATUS_VARIANT: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
@@ -109,6 +110,7 @@ export default async function AdminSavingsPage({
   const plans = (data ?? []) as PlanRow[];
   const totals = ((totalData ?? []) as Totals[])[0] ?? null;
   const attentionDays = totals ? Number(totals.missed_days) + Number(totals.grace_days) : 0;
+  const behindPlans = totals ? Number(totals.behind_plans) : 0;
 
   return (
     <div className="animate-rise space-y-4">
@@ -155,9 +157,12 @@ export default async function AdminSavingsPage({
         </Card>
         <Card className="p-4">
           <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Needs attention</p>
-          <p className="mt-1 flex items-center gap-1.5 text-[1.375rem] font-semibold text-ink-900">
-            {attentionDays}
-            <span className="text-[0.75rem] font-medium text-subtle">missed / grace days</span>
+          <p className="mt-1 flex flex-wrap items-baseline gap-1.5 text-[1.375rem] font-semibold text-ink-900">
+            {totals ? behindPlans : "—"}
+            <span className="text-[0.75rem] font-medium text-subtle">plans behind</span>
+          </p>
+          <p className="mt-0.5 text-[0.625rem] text-subtle">
+            {totals ? `${attentionDays} missed / grace days` : ""}
           </p>
         </Card>
       </div>

@@ -85,7 +85,10 @@ begin
    where (v_status is null or p.status = v_status)
      and (not coalesce(p_attention, false) or (
        p.status in ('active', 'paused', 'suspended')
-       and coalesce(a.missed_days, 0) + coalesce(a.grace_days, 0) > 0
+       and (
+         coalesce(a.missed_days, 0) + coalesce(a.grace_days, 0) > 0
+         or coalesce(a.paid_kobo, 0) < coalesce(a.due_kobo, 0)
+       )
      ))
      and (
        v_search is null
@@ -105,6 +108,8 @@ $$;
 revoke all on function public.admin_savings_overview(text, text, boolean, integer) from public;
 grant execute on function public.admin_savings_overview(text, text, boolean, integer) to authenticated, service_role;
 
+drop function if exists public.admin_savings_totals();
+
 create or replace function public.admin_savings_totals()
 returns table (
   plans bigint,
@@ -114,7 +119,8 @@ returns table (
   paid_kobo numeric,
   due_kobo numeric,
   missed_days bigint,
-  grace_days bigint
+  grace_days bigint,
+  behind_plans bigint
 )
 language plpgsql
 stable
@@ -127,20 +133,40 @@ begin
   end if;
 
   return query
-  select count(distinct p.id)::bigint,
-         count(distinct p.id) filter (where p.status = 'active')::bigint,
-         count(distinct p.id) filter (where p.status = 'completed')::bigint,
-         count(distinct p.id) filter (where p.status = 'cancelled')::bigint,
-         coalesce(sum(d.paid_kobo), 0),
-         coalesce(sum(d.expected_kobo) filter (where d.business_date <= current_date), 0),
-         count(*) filter (
-           where d.status = 'missed' and p.status in ('active', 'paused', 'suspended')
-         )::bigint,
-         count(*) filter (
-           where d.status = 'grace' and p.status in ('active', 'paused', 'suspended')
-         )::bigint
-    from public.savings_plans p
-    left join public.savings_plan_days d on d.plan_id = p.id;
+  with per_plan as (
+    select p.id,
+           p.status,
+           coalesce(a.paid_kobo, 0) as paid_kobo,
+           coalesce(a.due_kobo, 0) as due_kobo
+      from public.savings_plans p
+      left join lateral (
+        select coalesce(sum(d.paid_kobo), 0) as paid_kobo,
+               coalesce(sum(d.expected_kobo) filter (where d.business_date <= current_date), 0) as due_kobo
+          from public.savings_plan_days d
+         where d.plan_id = p.id
+      ) a on true
+  ),
+  day_counts as (
+    select count(*) filter (
+             where d.status = 'missed' and p.status in ('active', 'paused', 'suspended')
+           )::bigint as missed_days,
+           count(*) filter (
+             where d.status = 'grace' and p.status in ('active', 'paused', 'suspended')
+           )::bigint as grace_days
+      from public.savings_plan_days d
+      join public.savings_plans p on p.id = d.plan_id
+  )
+  select (select count(*) from per_plan)::bigint,
+         (select count(*) from per_plan where status = 'active')::bigint,
+         (select count(*) from per_plan where status = 'completed')::bigint,
+         (select count(*) from per_plan where status = 'cancelled')::bigint,
+         (select coalesce(sum(per_plan.paid_kobo), 0) from per_plan),
+         (select coalesce(sum(per_plan.due_kobo), 0) from per_plan),
+         (select day_counts.missed_days from day_counts),
+         (select day_counts.grace_days from day_counts),
+         (select count(*) from per_plan
+           where status in ('active', 'paused', 'suspended')
+             and per_plan.paid_kobo < per_plan.due_kobo)::bigint;
 end;
 $$;
 
