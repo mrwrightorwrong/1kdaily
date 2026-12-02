@@ -64,7 +64,7 @@ export function GrowthCard({ points }: { readonly points: ReadonlyArray<GrowthPo
           ))}
         </div>
 
-        <div className="relative mt-4 h-44 overflow-hidden rounded-xl border border-line bg-canvas/60">
+        <div className="relative mt-3 h-36 overflow-hidden rounded-xl border border-line bg-canvas/60 sm:mt-4 sm:h-44">
           <svg viewBox="0 0 640 176" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
             {[28, 66, 104, 142].map((y) => (
               <line key={y} x1="0" x2="640" y1={y} y2={y} stroke="#e4e9f2" strokeDasharray="4 7" strokeWidth="1" />

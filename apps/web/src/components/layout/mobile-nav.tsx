@@ -82,7 +82,7 @@ export function MobileNav() {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Application"
-                    className="absolute inset-y-0 left-0 flex w-[17rem] max-w-[85vw] flex-col bg-surface shadow-2xl"
+                    className="absolute inset-y-0 left-0 flex w-[16rem] max-w-[72vw] flex-col bg-surface shadow-2xl"
                     initial={{ x: "-100%" }}
                     animate={{ x: 0 }}
                     exit={{ x: "-100%" }}

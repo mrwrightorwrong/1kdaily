@@ -74,7 +74,7 @@ export default async function OverviewPage() {
 
   return (
     <div className="animate-rise">
-      <div className="flex flex-wrap items-end justify-between gap-3 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-3 sm:pb-5">
         <div>
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">
             {profile.first_name ? `Welcome, ${profile.first_name}` : "Overview"}
@@ -119,7 +119,7 @@ export default async function OverviewPage() {
         <Badge variant="neutral">Savings · credit · guarantors</Badge>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3 lg:space-y-4">
         <SavingsHero
           eligibleSavingsKobo={accumulated}
           activePlans={current.length}
@@ -133,18 +133,18 @@ export default async function OverviewPage() {
 
         {unreadCount > 0 ? <UpdatesCard items={unread} unread={unreadCount} /> : null}
 
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
+        <div className="grid gap-3 lg:grid-cols-12 lg:gap-4">
+          <div className="space-y-3 lg:space-y-4 lg:col-span-7">
             <PlanProgressCard entry={primaryPlan} />
             <GrowthCard points={activity.growth} />
           </div>
-          <div className="space-y-4 lg:col-span-5">
+          <div className="space-y-3 lg:space-y-4 lg:col-span-5">
             <CalendarCard days={calendarDays} hasPlans={current.length > 0} />
             <MilestoneCard milestones={milestones} />
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
           <EligibilityCard eligibleSavingsKobo={accumulated} />
           <ActivityCard items={activity.activity} />
         </div>

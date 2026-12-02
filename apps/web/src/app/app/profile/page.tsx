@@ -63,28 +63,77 @@ export default async function ProfilePage() {
     `${profile.first_name.charAt(0)}${profile.last_name.charAt(0)}`.trim().toUpperCase() ||
     profile.email.slice(0, 2).toUpperCase();
 
+  const identityStatus =
+    identityByKind.get("bvn")?.status ?? identityByKind.get("nin")?.status ?? "unverified";
+  const identityLabel =
+    identityStatus === "verified"
+      ? "verified"
+      : identityStatus === "unverified"
+        ? "not provided"
+        : "in review";
+  const memberSince = new Date(profile.created_at).toLocaleDateString("en-NG", {
+    month: "short",
+    year: "numeric",
+  });
+
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink-900 text-[1rem] font-semibold text-white">
-          {initials}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[1.375rem] font-semibold tracking-[-0.02em] text-ink-900">
-            {displayName}
-          </h1>
-          <p className="truncate text-[0.8125rem] text-muted">{profile.email}</p>
+    <div className="animate-rise space-y-3 lg:space-y-4">
+      <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink-900 text-[0.9375rem] font-semibold text-white sm:size-14 sm:text-[1rem]">
+            {initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[1.25rem] font-semibold tracking-[-0.02em] text-ink-900 sm:text-[1.375rem]">
+              {displayName}
+            </h1>
+            <p className="truncate text-[0.8125rem] text-muted">{profile.email}</p>
+            <p className="mt-0.5 text-[0.625rem] text-subtle">Member since {memberSince}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant={profile.status === "active" ? "success" : "danger"}>
+              {profile.status}
+            </Badge>
+            <Link
+              href="/app/security"
+              aria-label="Security settings"
+              className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+            >
+              <Lock className="size-3.5" aria-hidden />
+              <span className="hidden sm:inline">Security</span>
+            </Link>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={profile.status === "active" ? "success" : "danger"}>{profile.status}</Badge>
-          <Link href="/app/security" className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}>
-            <Lock className="size-3.5" aria-hidden />
-            Security
-          </Link>
+
+        <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[0.625rem] font-medium text-ink-900 ring-1 ring-line">
+            {emailStatus === "verified" ? (
+              <CircleCheck className="size-3 text-brand-600" aria-hidden />
+            ) : (
+              <CircleDashed className="size-3 text-warn-500" aria-hidden />
+            )}
+            Email {emailStatus === "verified" ? "verified" : "unconfirmed"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[0.625rem] font-medium text-ink-900 ring-1 ring-line">
+            {phoneStatus === "verified" ? (
+              <CircleCheck className="size-3 text-brand-600" aria-hidden />
+            ) : (
+              <CircleDashed className="size-3 text-subtle" aria-hidden />
+            )}
+            Phone {phoneStatus === "verified" ? "verified" : "unverified"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[0.625rem] font-medium text-ink-900 ring-1 ring-line">
+            {identityStatus === "verified" ? (
+              <CircleCheck className="size-3 text-brand-600" aria-hidden />
+            ) : (
+              <CircleDashed className="size-3 text-warn-500" aria-hidden />
+            )}
+            Identity {identityLabel}
+          </span>
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid gap-3 lg:grid-cols-[1.05fr_0.95fr] lg:gap-4">
         <Card>
           <CardHeader>
             <div>
@@ -122,7 +171,9 @@ export default async function ProfilePage() {
               <div className="flex items-center justify-between gap-3 border-b border-line py-2.5">
                 <span className="text-[0.8125rem] text-body">Email</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[0.6875rem] text-subtle">{profile.email}</span>
+                  <span className="max-w-[10rem] truncate text-[0.6875rem] text-subtle">
+                    {profile.email}
+                  </span>
                   {statusBadge(emailStatus)}
                 </div>
               </div>
@@ -130,7 +181,9 @@ export default async function ProfilePage() {
               <div className="flex items-center justify-between gap-3 border-b border-line py-2.5">
                 <span className="text-[0.8125rem] text-body">Phone</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-[0.6875rem] text-subtle">{profile.phone ?? "Not provided"}</span>
+                  <span className="max-w-[10rem] truncate text-[0.6875rem] text-subtle">
+                    {profile.phone ?? "Not provided"}
+                  </span>
                   {phoneStatus === "verified" ? (
                     statusBadge("verified")
                   ) : (
@@ -200,7 +253,7 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid gap-3 lg:grid-cols-[1.05fr_0.95fr] lg:gap-4">
         <Card>
           <CardHeader>
             <div>

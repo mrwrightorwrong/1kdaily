@@ -29,7 +29,7 @@ export function SavingsHero({
   return (
     <section
       aria-labelledby="savings-hero-heading"
-      className="hero-surface relative overflow-hidden rounded-hero p-6 shadow-hero sm:p-7"
+      className="hero-surface relative overflow-hidden rounded-hero p-5 shadow-hero sm:p-7"
     >
       <div aria-hidden className="hero-grid-lines absolute inset-0 opacity-30" />
       <div
@@ -37,7 +37,7 @@ export function SavingsHero({
         className="absolute -right-24 -top-24 size-72 rounded-full bg-brand-500/20 blur-3xl"
       />
 
-      <div className="relative grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
+      <div className="relative grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-10">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p
@@ -51,37 +51,45 @@ export function SavingsHero({
             </span>
           </div>
 
-          <p className="mt-3 text-[2.5rem] font-semibold leading-none tracking-[-0.03em] text-white sm:text-[3rem]">
+          <p className="mt-2 text-[2.25rem] font-semibold leading-none tracking-[-0.03em] text-white sm:mt-3 sm:text-[3rem]">
             <Money value={eligibleSavingsKobo} dimDecimals />
           </p>
 
-          <p className="mt-3 max-w-md text-[0.8125rem] leading-relaxed text-white/55">
+          <p className="mt-2 hidden max-w-md text-[0.8125rem] leading-relaxed text-white/55 sm:block">
             Derived from confirmed contributions on eligible plans — never from a stored, editable
             balance.
           </p>
 
-          <div className="mt-6 grid max-w-sm grid-cols-2 gap-3">
-            <div className="glass-card rounded-xl px-3.5 py-3">
+          <div className="mt-4 grid max-w-sm grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
+            <div className="glass-card rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3">
               <p className="text-[0.5625rem] uppercase tracking-[0.12em] text-white/40">
                 Active plans
               </p>
-              <p className="mt-1 text-[1.25rem] font-semibold leading-none text-white">
+              <p className="mt-0.5 text-[1.125rem] font-semibold leading-none text-white sm:mt-1 sm:text-[1.25rem]">
                 {activePlans}
               </p>
             </div>
-            <div className="glass-card rounded-xl px-3.5 py-3">
+            <div className="glass-card rounded-xl px-3 py-2.5 sm:px-3.5 sm:py-3">
               <p className="text-[0.5625rem] uppercase tracking-[0.12em] text-white/40">
                 Current streak
               </p>
-              <p className="mt-1 text-[1.25rem] font-semibold leading-none text-white">
+              <p className="mt-0.5 text-[1.125rem] font-semibold leading-none text-white sm:mt-1 sm:text-[1.25rem]">
                 {currentStreakDays}
                 <span className="ml-1 text-[0.625rem] font-medium text-white/50">days</span>
               </p>
             </div>
           </div>
+
+          <Link
+            href="/app/plans"
+            className={cn(buttonVariants({ variant: "gold", size: "sm" }), "mt-3 inline-flex sm:hidden")}
+          >
+            Create a savings plan
+            <Plus className="size-3.5" aria-hidden />
+          </Link>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 sm:p-5">
+        <div className="glass-card hidden rounded-2xl p-4 lg:block lg:p-5">
           <div className="flex items-center justify-between">
             <p className="text-[0.75rem] font-semibold text-white">Your setup</p>
             <span className="text-[0.5625rem] font-semibold uppercase tracking-[0.1em] text-white/40">
