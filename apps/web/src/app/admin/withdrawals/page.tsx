@@ -36,6 +36,12 @@ const VARIANT: Record<string, "warning" | "success" | "danger" | "info" | "neutr
   cancelled: "neutral",
 };
 
+const DONE: Record<string, string> = {
+  withdrawal_approve: "Withdrawal approved.",
+  withdrawal_reject: "Withdrawal rejected.",
+  withdrawal_paid: "Payout recorded and posted to the ledger.",
+};
+
 function day(value: string): string {
   return new Date(value).toLocaleDateString("en-NG", {
     day: "numeric",
@@ -77,12 +83,12 @@ export default async function AdminWithdrawalsPage({
       )
       .order("requested_at", { ascending: false })
       .limit(60),
-    admin.from("user_profiles").select("id, email, first_name, last_name").limit(2000),
+    admin.rpc("admin_list_users", { p_limit: 200 }),
   ]);
 
   const withdrawals = (withdrawalData ?? []) as unknown as Withdrawal[];
   const profiles = new Map(
-    ((profileData ?? []) as Array<{ id: string; email: string; first_name: string; last_name: string }>).map(
+    ((profileData ?? []) as Array<{ id: string; email: string | null; first_name: string; last_name: string }>).map(
       (row) => [row.id, row] as const,
     ),
   );
@@ -115,7 +121,7 @@ export default async function AdminWithdrawalsPage({
       ) : null}
       {query.done ? (
         <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-[0.75rem] text-brand-800">
-          {query.done.replace(/_/g, " ")}.
+          {DONE[query.done] ?? "Action completed."}
         </div>
       ) : null}
 
@@ -129,7 +135,7 @@ export default async function AdminWithdrawalsPage({
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">{approved}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Paid (recent)</p>
+          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Recent payouts</p>
           <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
             <Money value={paidTotal} decimals={0} />
           </p>
