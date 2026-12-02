@@ -124,6 +124,41 @@ export async function cancelPlanAction(formData: FormData): Promise<void> {
   redirect(`/app/plans/${planId}?cancelled=1`);
 }
 
+export async function removeUnusedPlanAction(formData: FormData): Promise<void> {
+  await requireUser();
+  const planId = String(formData.get("plan_id") ?? "");
+  const supabase = await createSupabaseServerClient();
+
+  const { data: plan } = await supabase
+    .from("savings_plans")
+    .select("id")
+    .eq("id", planId)
+    .maybeSingle();
+
+  if (!plan) redirect("/app/plans?error=Plan%20not%20found");
+
+  const { count } = await supabase
+    .from("savings_plan_days")
+    .select("id", { count: "exact", head: true })
+    .eq("plan_id", planId)
+    .eq("status", "paid");
+
+  if ((count ?? 0) > 0) {
+    redirect(`/app/plans?error=${encodeURIComponent("That plan has payments; cancel it instead.")}`);
+  }
+
+  const { error } = await supabase.rpc("cancel_my_plan", {
+    p_plan_id: planId,
+    p_reason: "Unused plan removed",
+  });
+
+  if (error) redirect(`/app/plans?error=${encodeURIComponent(error.message)}`);
+
+  revalidatePath("/app/plans");
+  revalidatePath("/app");
+  redirect("/app/plans?removed=1");
+}
+
 export async function saveReminderAction(
   _previous: FormState,
   formData: FormData,

@@ -42,6 +42,7 @@ export function PlanCard({
   status,
   progress,
   nextDueLabel,
+  createdAt,
 }: {
   readonly planId: string;
   readonly name: string;
@@ -50,10 +51,20 @@ export function PlanCard({
   readonly status: PlanStatus;
   readonly progress: PlanProgress;
   readonly nextDueLabel: string | null;
+  readonly createdAt: string;
 }) {
+  const started = new Date(createdAt).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const shortCode = planId.slice(0, 6).toUpperCase();
+  const unused = progress.paidDays === 0;
+
   return (
     <Link
       href={`/app/plans/${planId}`}
+      aria-label={`${name}, started ${started}, code ${shortCode}${unused ? ", no payments yet" : ""}`}
       className="group flex flex-col rounded-card border border-line bg-surface p-5 shadow-card transition-[border-color,transform] hover:-translate-y-0.5 hover:border-line-strong"
     >
       <div className="flex items-start justify-between gap-3">
@@ -62,14 +73,22 @@ export function PlanCard({
           <p className="mt-0.5 text-[0.75rem] text-muted">
             <Money value={dailyAmountKobo} decimals={0} /> / day · {durationDays} days
           </p>
+          <p className="mt-1 text-[0.625rem] text-subtle">
+            Started {started} · #{shortCode}
+          </p>
         </div>
-        <PlanStatusBadge status={status} />
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          <PlanStatusBadge status={status} />
+          <Badge variant={unused ? "neutral" : "success"} className="whitespace-nowrap">
+            {unused ? "No payments" : `${progress.paidDays} paid`}
+          </Badge>
+        </div>
       </div>
 
       <div className="mt-4">
         <div className="flex items-baseline justify-between text-[0.6875rem]">
           <span className="text-muted">
-            {progress.paidDays} of {progress.totalDays} days paid
+            {unused ? "No payments yet" : `${progress.paidDays} of ${progress.totalDays} days paid`}
           </span>
           <span className="font-semibold text-ink-900">{progress.percentPaid}%</span>
         </div>

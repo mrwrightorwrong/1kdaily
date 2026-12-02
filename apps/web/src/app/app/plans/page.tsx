@@ -7,12 +7,18 @@ import { Badge, Card, SectionHeading, buttonVariants } from "@/components/ui/pri
 import { cn } from "@/lib/cn";
 import { requireProfile } from "@/server/auth/session";
 import { getPlans, getProducts, refreshPlanDays, splitPlans } from "@/server/savings/plans";
+import { removeUnusedPlanAction } from "@/server/actions/savings";
 
 export const metadata: Metadata = { title: "Savings plans" };
 
-export default async function SavingsPlansPage() {
+export default async function SavingsPlansPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ removed?: string; error?: string }>;
+}) {
   await requireProfile();
   await refreshPlanDays();
+  const query = await searchParams;
 
   const today = todayBusinessDate();
   const [products, plans] = await Promise.all([getProducts(), getPlans(today)]);
@@ -38,6 +44,17 @@ export default async function SavingsPlansPage() {
         </Link>
       </div>
 
+      {query.removed ? (
+        <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-[0.75rem] text-brand-800">
+          Unused plan removed. Its schedule is kept in your history and no payments were affected.
+        </div>
+      ) : null}
+      {query.error ? (
+        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]">
+          {query.error}
+        </div>
+      ) : null}
+
       {current.length > 0 ? (
         <section aria-labelledby="current-plans">
           <div className="flex items-center justify-between gap-2 pb-2">
@@ -50,20 +67,43 @@ export default async function SavingsPlansPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {current.map((entry) => (
-              <PlanCard
-                key={entry.plan.id}
-                planId={entry.plan.id}
-                name={entry.plan.name}
-                dailyAmountKobo={BigInt(entry.plan.daily_amount_kobo)}
-                durationDays={entry.plan.duration_days}
-                status={entry.plan.status}
-                progress={entry.progress}
-                nextDueLabel={
-                  entry.progress.nextDueDate
-                    ? entry.progress.nextDueDate.slice(8, 10)
-                    : null
-                }
-              />
+              <div key={entry.plan.id} className="flex flex-col">
+                <PlanCard
+                  planId={entry.plan.id}
+                  name={entry.plan.name}
+                  dailyAmountKobo={BigInt(entry.plan.daily_amount_kobo)}
+                  durationDays={entry.plan.duration_days}
+                  status={entry.plan.status}
+                  progress={entry.progress}
+                  createdAt={entry.plan.created_at}
+                  nextDueLabel={
+                    entry.progress.nextDueDate
+                      ? entry.progress.nextDueDate.slice(8, 10)
+                      : null
+                  }
+                />
+                {entry.progress.paidDays === 0 &&
+                ["active", "paused", "pending_activation"].includes(entry.plan.status) ? (
+                  <details className="mt-2 rounded-xl border border-line bg-surface px-3 py-2">
+                    <summary className="cursor-pointer text-[0.6875rem] font-medium text-danger-700">
+                      Remove unused plan
+                    </summary>
+                    <p className="mt-1.5 text-[0.625rem] leading-relaxed text-muted">
+                      No payments have been made on this plan. Removing stops its schedule and frees
+                      an active slot; nothing is refunded because nothing was paid.
+                    </p>
+                    <form action={removeUnusedPlanAction} className="mt-2">
+                      <input type="hidden" name="plan_id" value={entry.plan.id} />
+                      <button
+                        type="submit"
+                        className={cn(buttonVariants({ variant: "danger", size: "sm" }))}
+                      >
+                        Remove plan
+                      </button>
+                    </form>
+                  </details>
+                ) : null}
+              </div>
             ))}
           </div>
         </section>
@@ -97,8 +137,8 @@ export default async function SavingsPlansPage() {
       </section>
 
       <p className="text-[0.6875rem] leading-relaxed text-subtle">
-        Contribution recording arrives with the verified-payment ledger in Phase 4. Until then a plan
-        records its schedule and the days that pass; no payment is simulated or credited.
+        Only verified contributions move a plan forward. A plan with no payments can be removed;
+        a plan with history is cancelled instead, so its record stays auditable.
       </p>
     </div>
   );

@@ -112,6 +112,7 @@ export default async function SavingsPage() {
                     durationDays={entry.plan.duration_days}
                     status={entry.plan.status}
                     progress={entry.progress}
+                    createdAt={entry.plan.created_at}
                     nextDueLabel={
                       entry.progress.nextDueDate ? entry.progress.nextDueDate.slice(8, 10) : null
                     }
@@ -134,6 +135,7 @@ export default async function SavingsPage() {
                     durationDays={entry.plan.duration_days}
                     status={entry.plan.status}
                     progress={entry.progress}
+                    createdAt={entry.plan.created_at}
                     nextDueLabel={null}
                   />
                 ))}

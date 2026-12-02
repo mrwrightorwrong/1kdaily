@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Logo } from "@/components/brand/logo";
-import { SIDEBAR_GROUPS } from "@/lib/nav";
+import { DASHBOARD_NAV, SIDEBAR_GROUPS } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 
 /**
@@ -101,6 +101,27 @@ export function MobileNav() {
                     </div>
 
                     <div className="flex-1 overflow-y-auto px-3 py-4 no-scrollbar">
+                      <Link
+                        href={DASHBOARD_NAV.href}
+                        aria-current={pathname === "/app" ? "page" : undefined}
+                        className={cn(
+                          "mb-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-[0.8125rem] font-medium",
+                          pathname === "/app"
+                            ? "bg-brand-50 text-brand-800 ring-1 ring-inset ring-brand-100"
+                            : "text-muted hover:bg-canvas hover:text-ink-900",
+                        )}
+                      >
+                        <DASHBOARD_NAV.icon
+                          className={cn(
+                            "size-4 shrink-0",
+                            pathname === "/app" ? "text-brand-700" : "text-subtle",
+                          )}
+                          strokeWidth={1.9}
+                          aria-hidden
+                        />
+                        Home
+                      </Link>
+
                       {SIDEBAR_GROUPS.map((group) => (
                         <details
                           key={group.title}
