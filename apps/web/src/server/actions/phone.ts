@@ -46,7 +46,7 @@ export async function requestPhoneCodeAction(
     return { status: "error", message: "SMS delivery is not configured for this environment." };
   }
 
-  const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
+  const code = randomInt(100_000, 1_000_000).toString();
   const codeHash = hashCode(code);
   if (!codeHash) {
     return { status: "error", message: "Phone verification is not configured on the server." };
