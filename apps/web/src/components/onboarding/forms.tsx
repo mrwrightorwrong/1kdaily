@@ -66,7 +66,7 @@ export function ProfileForm({ profile }: { readonly profile: ProfileDefaults }) 
         optional
         placeholder="+2348012345678"
         defaultValue={profile.phone ?? ""}
-        hint="International format. SMS delivery is not configured in this environment yet."
+        hint="Optional. Add it now if you like; you can verify it later from your profile."
         error={state.fieldErrors?.phone}
       />
 

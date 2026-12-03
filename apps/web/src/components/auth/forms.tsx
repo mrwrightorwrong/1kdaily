@@ -59,7 +59,7 @@ export function SignUpForm() {
         autoComplete="tel"
         optional
         placeholder="+2348012345678"
-        hint="International format. SMS verification arrives when an SMS provider is configured."
+        hint="Optional. You can add it now and verify it later from your profile."
         error={state.fieldErrors?.phone}
       />
 

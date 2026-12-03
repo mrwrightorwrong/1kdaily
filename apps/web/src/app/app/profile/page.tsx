@@ -170,7 +170,8 @@ export default async function ProfilePage() {
               <div>
                 <CardTitle>Verification</CardTitle>
                 <p className="mt-1 text-[0.75rem] text-muted">
-                  What we have confirmed, and what is still open.
+                  What we have confirmed. Phone verification is optional — add it now and verify it
+                  later when delivery is available.
                 </p>
               </div>
             </CardHeader>
@@ -194,7 +195,10 @@ export default async function ProfilePage() {
                   {phoneStatus === "verified" ? (
                     statusBadge("verified")
                   ) : (
-                    <Badge variant="neutral">Unverified</Badge>
+                    <>
+                      <Badge variant="neutral">Unverified</Badge>
+                      <span className="text-[0.625rem] text-subtle">optional</span>
+                    </>
                   )}
                 </div>
               </div>

@@ -14,6 +14,13 @@
 | Proof | On success, `user_verifications(kind='phone', status='verified', vendor=<real vendor>)` and the profile phone are updated; the event is audited with the channel |
 | Isolation | Codes are scoped to the signed-in user; another account gets `missing` |
 
+## Optional status
+
+Phone verification is optional while provider approval is pending. A missing or unverified phone
+does not block saving the profile, creating a plan, requesting a withdrawal or applying for a
+loan. The UI labels it **Optional** and keeps the true **Unverified** state rather than implying
+success. Customers can add a number now and verify it later from the same card.
+
 ## Delivery channels
 
 **SMS (Termii)** uses `SMS_PROVIDER` / `SMS_API_KEY` / `SMS_SENDER_ID`. If Termii rejects the

@@ -33,10 +33,16 @@ export function PhoneVerification({
 
   return (
     <div className="mt-3 rounded-xl border border-line bg-canvas p-3">
-      <p className="text-[0.75rem] font-medium text-ink-900">Verify your phone number</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[0.75rem] font-medium text-ink-900">Verify your phone number</p>
+        <span className="rounded-full bg-surface px-2 py-0.5 text-[0.5625rem] font-medium text-muted ring-1 ring-line">
+          Optional
+        </span>
+      </div>
       <p className="mt-0.5 text-[0.625rem] leading-relaxed text-muted">
-        We send a six-digit code by SMS{voiceEnabled ? ", or call and read it aloud" : ""}. It expires
-        in 10 minutes and is never shown in the app.
+        Optional. We send a six-digit code by SMS{voiceEnabled ? ", or call and read it aloud" : ""}.
+        You can skip this and verify later — it does not block saving your profile or using your
+        account.
       </p>
 
       {requestState.status === "success" ? (
