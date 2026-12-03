@@ -55,6 +55,7 @@ const CONSTRAINT_LABELS: Record<string, string> = {
   dti: "Debt-to-income",
   policy: "Policy ceiling",
   risk: "Risk ceiling",
+  eligibility: "Eligibility requirements",
 };
 
 function day(value: string | null): string {
