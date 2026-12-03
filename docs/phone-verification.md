@@ -22,8 +22,8 @@ send, the code is immediately invalidated and the form reports the provider erro
 **Voice OTP (SmartSMS Solutions)** uses `SMARTSMS_API_TOKEN` and calls
 `POST /io/api/client/v1/voiceotp/send/` with the number, code and the code row's UUID as `ref_id`.
 The customer receives an automated call that reads the code aloud. This bypasses SMS DND
-filtering. The call is placed from a Lagos landline; `SMARTSMS_VOICE_CALLER_ID` optionally selects
-a dedicated caller ID.
+filtering. The call is placed from a Lagos landline; a dedicated caller ID can be configured in
+the SmartSMS dashboard.
 
 A successful voice response means the call was **queued**, not that anyone answered. The UI says
 "Calling … now" and only marks the number verified after the customer enters the correct code.
@@ -38,7 +38,6 @@ failed calls are free. Both channels use the same SmartSMS wallet.
 
 ```
 SMARTSMS_API_TOKEN=          # API-x token from the SmartSMS dashboard; unset hides voice calls
-SMARTSMS_VOICE_CALLER_ID=    # optional dedicated Lagos caller ID
 PHONE_HASH_PEPPER=           # optional, falls back to KYC_HASH_PEPPER
 ```
 

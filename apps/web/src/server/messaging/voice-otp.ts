@@ -40,9 +40,6 @@ export async function sendVoiceOtp(input: {
     form.set("phone", toProviderPhone(input.phone));
     form.set("otp", input.code);
     form.set("ref_id", input.reference);
-    if (process.env.SMARTSMS_VOICE_CALLER_ID) {
-      form.set("caller_id", process.env.SMARTSMS_VOICE_CALLER_ID);
-    }
 
     const response = await fetch(
       "https://app.smartsmssolutions.com/io/api/client/v1/voiceotp/send/",
