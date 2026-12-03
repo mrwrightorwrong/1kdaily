@@ -106,10 +106,6 @@ export async function middleware(request: NextRequest) {
     const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(
       session?.access_token,
     );
-    response.headers.set(
-      "x-mfa-debug",
-      `session=${session ? "yes" : "no"};current=${assurance?.currentLevel ?? "?"};next=${assurance?.nextLevel ?? "?"}`,
-    );
 
     if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
       const url = request.nextUrl.clone();
