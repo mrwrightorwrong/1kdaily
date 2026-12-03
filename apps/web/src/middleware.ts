@@ -36,19 +36,6 @@ function matchesPrefix(pathname: string, prefixes: readonly string[]): boolean {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-/** Reads the `aal` claim from a JWT that has already been validated by getUser(). */
-function assuranceLevel(accessToken: string): string | null {
-  try {
-    const payload = accessToken.split(".")[1] ?? "";
-    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
-    const claims = JSON.parse(atob(padded)) as { aal?: unknown };
-    return typeof claims.aal === "string" ? claims.aal : null;
-  } catch {
-    return null;
-  }
-}
-
 export async function middleware(request: NextRequest) {
   // Development uses eval and websockets the strict policy would block. The
   // policy is enforced on production builds, including `next start` locally.
@@ -116,12 +103,11 @@ export async function middleware(request: NextRequest) {
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    const { data: factorData } = await supabase.auth.mfa.listFactors();
-    const currentLevel = session ? assuranceLevel(session.access_token) : null;
-    const factors = (factorData?.all ?? []) as Array<{ status?: string }>;
-    const hasVerifiedFactor = factors.some((factor) => factor.status === "verified");
+    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(
+      session?.access_token,
+    );
 
-    if (hasVerifiedFactor && currentLevel !== "aal2") {
+    if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
       const url = request.nextUrl.clone();
       url.pathname = "/mfa";
       url.search = "";
