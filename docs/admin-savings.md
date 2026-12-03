@@ -13,8 +13,9 @@ Two security-definer functions power the page:
 days on or before today, regardless of day status, so missed obligations stay visible. Nothing is
 estimated and no ledger figure is recomputed here.
 
-“Needs attention” counts missed and grace days on **live** plans only (`active`, `paused`,
-`suspended`). Cancelled plans remain visible for history but are not treated as outstanding work.
+“Needs attention” counts live plans whose paid amount is below the amount scheduled to date, plus
+missed and grace days on those plans. Cancelled plans remain visible for history but are not
+treated as outstanding work.
 
 ## Why read only
 

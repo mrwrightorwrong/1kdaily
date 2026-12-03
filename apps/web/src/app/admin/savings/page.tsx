@@ -277,8 +277,14 @@ export default async function AdminSavingsPage({
                       <div className="text-right">
                         <p className="text-[0.8125rem] font-semibold text-ink-900">
                           <Money value={paid} decimals={0} />
-                          <span className="text-[0.6875rem] font-medium text-subtle"> of </span>
-                          <Money value={due} decimals={0} />
+                          {plan.status === "completed" ? (
+                            <span className="text-[0.6875rem] font-medium text-subtle"> paid</span>
+                          ) : (
+                            <>
+                              <span className="text-[0.6875rem] font-medium text-subtle"> of </span>
+                              <Money value={due} decimals={0} />
+                            </>
+                          )}
                         </p>
                         <p className="mt-0.5 text-[0.625rem] text-subtle">
                           {live && shortfall > 0n ? (
