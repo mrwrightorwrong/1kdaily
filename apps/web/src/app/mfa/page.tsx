@@ -23,8 +23,11 @@ export default async function MfaPage({
   const destination = next.startsWith("/mfa") ? "/app" : next;
 
   const supabase = await createSupabaseServerClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   const [{ data: assurance }, { data: factorData }] = await Promise.all([
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel(session?.access_token),
     supabase.auth.mfa.listFactors(),
   ]);
 
