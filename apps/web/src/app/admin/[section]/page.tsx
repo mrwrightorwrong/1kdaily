@@ -25,7 +25,8 @@ export function generateStaticParams() {
       item.href !== "/admin/users" &&
       item.href !== "/admin/withdrawals" &&
       item.href !== "/admin/savings" &&
-      item.href !== "/admin/reports",
+      item.href !== "/admin/reports" &&
+      item.href !== "/admin/settings",
   ).map((item) => ({
     section: item.href.replace("/admin/", ""),
   }));
