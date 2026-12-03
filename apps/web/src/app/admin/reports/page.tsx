@@ -204,7 +204,7 @@ export default async function AdminReportsPage({
 
                 <Link
                   href={href}
-                  className={cn(buttonVariants({ variant: "dark", size: "sm" }), "self-start")}
+                  className={cn(buttonVariants({ variant: "primary", size: "sm" }), "self-start")}
                 >
                   <Download className="size-3.5" aria-hidden />
                   Download CSV
