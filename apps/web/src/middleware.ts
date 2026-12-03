@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/app", "/onboarding", "/admin"] as const;
+const PROTECTED_PREFIXES = ["/app", "/onboarding", "/admin", "/mfa"] as const;
 const AUTH_PAGES = ["/sign-in", "/sign-up"] as const;
 
 function buildCsp(nonce: string): string {
@@ -97,6 +97,21 @@ export async function middleware(request: NextRequest) {
       redirect.cookies.set(cookie);
     }
     return redirect;
+  }
+
+  if (user && matchesPrefix(pathname, ["/app", "/admin", "/onboarding"])) {
+    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/mfa";
+      url.search = "";
+      url.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      const redirect = NextResponse.redirect(url);
+      for (const cookie of response.cookies.getAll()) {
+        redirect.cookies.set(cookie);
+      }
+      return redirect;
+    }
   }
 
   if (user && matchesPrefix(pathname, AUTH_PAGES)) {

@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
-import { KeyRound, ShieldCheck, Smartphone } from "lucide-react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { ChangePasswordForm } from "@/components/profile/forms";
+import { MfaPanel } from "@/components/security/mfa-panel";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { requireProfile } from "@/server/auth/session";
+import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Security" };
 
 export default async function SecurityPage() {
   const profile = await requireProfile();
+  const supabase = await createSupabaseServerClient();
+  const { data: factorData } = await supabase.auth.mfa.listFactors();
+  const factors = (factorData?.totp ?? [])
+    .filter((factor) => factor.status === "verified")
+    .map((factor) => ({
+      id: factor.id,
+      friendly_name: factor.friendly_name ?? null,
+      created_at: factor.created_at,
+    }));
 
   return (
     <div className="animate-rise space-y-4">
@@ -45,17 +56,12 @@ export default async function SecurityPage() {
                   A second factor for sign-in, using an authenticator app.
                 </p>
               </div>
-              <Badge variant="warning">Not enabled</Badge>
+              <Badge variant={factors.length > 0 ? "success" : "warning"}>
+                {factors.length > 0 ? "Enabled" : "Not enabled"}
+              </Badge>
             </CardHeader>
             <CardContent>
-              <div className="flex items-start gap-2.5 rounded-xl bg-canvas p-3.5">
-                <Smartphone className="mt-0.5 size-4 shrink-0 text-muted" strokeWidth={1.9} aria-hidden />
-                <p className="text-[0.6875rem] leading-relaxed text-muted">
-                  TOTP enrolment is enabled on the authentication service but the enrolment screen
-                  ships in the next increment. Until then, treat your password and device lock as
-                  the only factors protecting this account.
-                </p>
-              </div>
+              <MfaPanel initialFactors={factors} />
             </CardContent>
           </Card>
 
@@ -72,6 +78,7 @@ export default async function SecurityPage() {
             <CardContent>
               <ul className="space-y-2 text-[0.75rem] leading-relaxed text-muted">
                 <li>· Sessions are refreshed and revalidated with the auth server on every request.</li>
+                <li>· When two-factor authentication is enabled, protected pages require an authenticator code.</li>
                 <li>· Row-level security isolates your profile, consent and affordability data.</li>
                 <li>· Identity numbers are never stored; only a masked record and a one-way digest.</li>
                 <li>
