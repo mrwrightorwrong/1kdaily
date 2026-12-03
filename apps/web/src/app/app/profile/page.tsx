@@ -22,6 +22,7 @@ import {
   getVerificationStatuses,
   requireProfile,
 } from "@/server/auth/session";
+import { voiceOtpConfigured } from "@/server/messaging/voice-otp";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -217,14 +218,17 @@ export default async function ProfilePage() {
               })}
 
               {phoneStatus !== "verified" ? (
-                <PhoneVerification currentPhone={profile.phone} />
+                <PhoneVerification
+                  currentPhone={profile.phone}
+                  voiceEnabled={voiceOtpConfigured()}
+                />
               ) : null}
 
               <div className="flex items-start gap-2 rounded-xl bg-canvas p-3">
                 <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-brand-700" aria-hidden />
                 <p className="text-[0.625rem] leading-relaxed text-muted">
-                  Only the last four digits are stored. The number itself is sent once to the
-                  verification provider and never written to our database.
+                  Only the last four digits are shown in verification summaries. Your number is
+                  stored on your profile; verification codes are kept only as hashes.
                 </p>
               </div>
             </CardContent>

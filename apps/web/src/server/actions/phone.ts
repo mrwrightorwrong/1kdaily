@@ -6,6 +6,7 @@ import { requireUser } from "@/server/auth/session";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { sendSms, smsConfigured } from "@/server/messaging/sms";
+import { sendVoiceOtp, voiceOtpConfigured } from "@/server/messaging/voice-otp";
 import type { FormState } from "@/lib/form";
 
 const PHONE = /^\+[1-9][0-9]{7,14}$/;
@@ -30,6 +31,7 @@ export async function requestPhoneCodeAction(
   await requireUser();
 
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
+  const channel = formData.get("channel") === "voice" ? "voice" : "sms";
   if (!PHONE.test(phone)) {
     return {
       status: "error",
@@ -37,7 +39,10 @@ export async function requestPhoneCodeAction(
       fieldErrors: { phone: "Enter a valid phone number" },
     };
   }
-  if (!smsConfigured()) {
+  if (channel === "voice" && !voiceOtpConfigured()) {
+    return { status: "error", message: "Voice calls are not configured for this environment." };
+  }
+  if (channel === "sms" && !smsConfigured()) {
     return { status: "error", message: "SMS delivery is not configured for this environment." };
   }
 
@@ -47,21 +52,28 @@ export async function requestPhoneCodeAction(
     return { status: "error", message: "Phone verification is not configured on the server." };
   }
 
+  const vendor = channel === "voice" ? "smartsms" : "termii";
+
   const supabase = await createSupabaseServerClient();
   const { data: id, error } = await supabase.rpc("create_phone_verification", {
     p_phone: phone,
     p_code_hash: codeHash,
+    p_vendor: vendor,
+    p_channel: channel,
   });
 
   if (error) return { status: "error", message: error.message };
 
-  const sent = await sendSms({
-    phone,
-    body: `1kDaily: your verification code is ${code}. It expires in 10 minutes. Never share it.`,
-  });
+  const delivery =
+    channel === "voice"
+      ? await sendVoiceOtp({ phone, code, reference: String(id) })
+      : await sendSms({
+          phone,
+          body: `1kDaily: your verification code is ${code}. It expires in 10 minutes. Never share it.`,
+        });
 
-  if (!sent.ok) {
-    // Never leave a usable code behind when the message did not go out.
+  if (!delivery.ok) {
+    // Never leave a usable code behind when the message or call did not go out.
     const admin = createSupabaseAdminClient();
     await admin
       .from("phone_verification_codes")
@@ -69,13 +81,19 @@ export async function requestPhoneCodeAction(
       .eq("id", String(id));
     return {
       status: "error",
-      message: `The SMS could not be sent (${sent.error}). Check the number and try again.`,
+      message:
+        channel === "voice"
+          ? `The call could not be placed (${delivery.error}). Try the SMS option instead.`
+          : `The SMS could not be sent (${delivery.error}). Check the number and try again.`,
     };
   }
 
   return {
     status: "success",
-    message: `Code sent to ${phone}. It expires in 10 minutes.`,
+    message:
+      channel === "voice"
+        ? `Calling ${phone} now. Answer and enter the six-digit code you hear. It may take a few seconds to ring.`
+        : `Code sent to ${phone}. It expires in 10 minutes.`,
   };
 }
 
