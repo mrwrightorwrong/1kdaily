@@ -116,8 +116,10 @@ export async function middleware(request: NextRequest) {
     const {
       data: { session },
     } = await supabase.auth.getSession();
+    const { data: factorData } = await supabase.auth.mfa.listFactors();
     const currentLevel = session ? assuranceLevel(session.access_token) : null;
-    const hasVerifiedFactor = (user.factors ?? []).some((factor) => factor.status === "verified");
+    const factors = (factorData?.all ?? []) as Array<{ status?: string }>;
+    const hasVerifiedFactor = factors.some((factor) => factor.status === "verified");
 
     if (hasVerifiedFactor && currentLevel !== "aal2") {
       const url = request.nextUrl.clone();
