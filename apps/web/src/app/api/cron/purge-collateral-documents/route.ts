@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorizedCron } from "@/server/http";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,7 @@ type PurgedDocument = { readonly document_id: string; readonly storage_path: str
  * removal fails it is reported, never silently ignored.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!authorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -164,6 +164,23 @@ check(
   serviceOnly.error ?? "",
 );
 
+const supportRate = await sql(`begin;
+  delete from public.support_tickets where user_id = '${A}';
+  set local role authenticated;
+  select set_config('request.jwt.claims', '${claims(A)}', true);
+  select public.create_support_ticket('other', 'Rate limit probe 1', 'Testing the ticket rate limit one.');
+  select public.create_support_ticket('other', 'Rate limit probe 2', 'Testing the ticket rate limit two.');
+  select public.create_support_ticket('other', 'Rate limit probe 3', 'Testing the ticket rate limit three.');
+  select public.create_support_ticket('other', 'Rate limit probe 4', 'Testing the ticket rate limit four.');
+  select public.create_support_ticket('other', 'Rate limit probe 5', 'Testing the ticket rate limit five.');
+  select public.create_support_ticket('other', 'Rate limit probe 6', 'Testing the ticket rate limit six.');
+  rollback;`);
+check(
+  "a customer cannot open more than five support tickets in an hour",
+  !supportRate.ok && /several tickets recently/.test(supportRate.error ?? ""),
+  supportRate.error ?? "",
+);
+
 const passed = results.filter(Boolean).length;
 console.log(`\n${passed}/${results.length} passed.`);
 process.exitCode = passed === results.length ? 0 : 1;

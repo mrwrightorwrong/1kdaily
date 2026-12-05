@@ -1,4 +1,5 @@
 import "server-only";
+import { timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
 import { publicEnv } from "@/lib/env";
 
@@ -6,8 +7,7 @@ import { publicEnv } from "@/lib/env";
  * Absolute origin for auth redirect URLs. Prefers the configured site URL so
  * email links never point at an unexpected host (open-redirect / phishing).
  */
-export async function requestOrigin(): Promise<string> {
-  const headerStore = await headers();
+export async function requestOrigin(): Promise<string> {  const headerStore = await headers();
   const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
   const protocol = headerStore.get("x-forwarded-proto") ?? "http";
 
@@ -20,4 +20,14 @@ export async function requestOrigin(): Promise<string> {
   }
 
   return configured;
+}
+
+/** Constant-time bearer check for Vercel Cron requests. */
+export function authorizedCron(request: Request): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const actual = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  if (actual.length !== expected.length) return false;
+  return timingSafeEqual(actual, expected);
 }

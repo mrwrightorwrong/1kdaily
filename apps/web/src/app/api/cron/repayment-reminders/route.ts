@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorizedCron } from "@/server/http";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +10,7 @@ export const maxDuration = 60;
  * rerun after a deployment or a retry never duplicates a notification.
  */
 export async function GET(request: Request): Promise<NextResponse> {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!authorizedCron(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

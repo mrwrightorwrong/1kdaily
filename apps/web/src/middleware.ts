@@ -99,7 +99,7 @@ export async function middleware(request: NextRequest) {
     return redirect;
   }
 
-  if (user && matchesPrefix(pathname, ["/app", "/admin", "/onboarding"])) {
+  if (user && matchesPrefix(pathname, ["/app", "/admin", "/onboarding", "/guarantee"])) {
     const {
       data: { session },
     } = await supabase.auth.getSession();

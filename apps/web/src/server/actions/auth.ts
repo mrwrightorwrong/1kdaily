@@ -121,10 +121,7 @@ export async function signInAction(_previous: FormState, formData: FormData): Pr
     console.error("[auth] sign-in threw", thrown instanceof Error ? thrown.message.slice(0, 150) : "unknown");
     return {
       status: "error",
-      message:
-        thrown instanceof Error
-          ? `Sign-in could not start: ${thrown.message.slice(0, 160)}`
-          : "Sign-in could not start.",
+      message: "Sign-in could not start. Try again in a moment.",
     };
   }
 

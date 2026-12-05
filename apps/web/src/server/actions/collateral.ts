@@ -6,6 +6,7 @@ import { isCollateralCategory } from "@/lib/collateral";
 import { requireUser } from "@/server/auth/session";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
+import { matchesDeclaredType } from "@/server/uploads/file-signature";
 import type { FormState } from "@/lib/form";
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -119,6 +120,15 @@ export async function uploadCollateralDocumentAction(
     };
   }
 
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!matchesDeclaredType(bytes, file.type)) {
+    return {
+      status: "error",
+      message: "That file is not a real PDF or image. Upload the original document.",
+      fieldErrors: { file: "File contents do not match the type" },
+    };
+  }
+
   // Ownership is checked through RLS before a single byte is uploaded.
   const session = await createSupabaseServerClient();
   const { data: record } = await session
@@ -141,7 +151,7 @@ export async function uploadCollateralDocumentAction(
   const path = `collateral/${user.id}/${collateralId}/${crypto.randomUUID()}-${safeName}`;
 
   const admin = createSupabaseAdminClient();
-  const { error: uploadError } = await admin.storage.from("collateral").upload(path, file, {
+  const { error: uploadError } = await admin.storage.from("collateral").upload(path, Buffer.from(bytes), {
     contentType: file.type,
     upsert: false,
   });

@@ -14,6 +14,7 @@ const REF = env.SUPABASE_PROJECT_REF;
 const A = "11111111-1111-1111-1111-111111111111";
 const B = "22222222-2222-2222-2222-222222222222";
 const OPS = "cad707b1-c669-4b81-8f72-836f99843420";
+const SUPER = "dc1987f0-423a-47c8-9708-f501aa63ac04";
 const EMAIL_A = "alice.tests@1kdaily.test";
 const claims = (id) => JSON.stringify({ sub: id, role: "authenticated", aud: "authenticated" });
 
@@ -130,6 +131,28 @@ check(
   "the status filter only returns matching accounts",
   filtered.ok && Number(row(filtered).active_only) >= 2,
   filtered.error ?? JSON.stringify(row(filtered)),
+);
+
+const staffProtected = await sql(`begin; ${setup}
+  ${asUser(OPS)}
+  select public.admin_set_user_status('${SUPER}', 'suspended', 'Testing staff account protection');
+  rollback;`);
+check(
+  "operations cannot suspend another staff account",
+  !staffProtected.ok && /42501/.test(staffProtected.error ?? ""),
+  staffProtected.error ?? "",
+);
+
+const superCan = await sql(`begin; ${setup}
+  ${asUser(SUPER)}
+  select public.admin_set_user_status('${OPS}', 'suspended', 'Super admin testing staff suspension');
+  reset role;
+  select status from public.user_profiles where id = '${OPS}';
+  rollback;`);
+check(
+  "a super admin can still suspend a staff account",
+  superCan.ok && row(superCan).status === "suspended",
+  superCan.error ?? JSON.stringify(row(superCan)),
 );
 
 const passed = results.filter(Boolean).length;

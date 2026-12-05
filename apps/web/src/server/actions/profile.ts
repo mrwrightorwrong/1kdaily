@@ -102,8 +102,18 @@ export async function changePasswordAction(
     return { status: "error", message: error.message };
   }
 
+  const { error: revokeError } = await supabase.auth.signOut({ scope: "others" });
+  if (revokeError) {
+    console.error("[auth] could not revoke other sessions", revokeError.message.slice(0, 120));
+    return {
+      status: "success",
+      message:
+        "Password updated. We could not sign out other devices automatically; sign out manually if you shared this account.",
+    };
+  }
+
   return {
     status: "success",
-    message: "Password updated. Other sessions remain signed in until they expire.",
+    message: "Password updated. Other sessions have been signed out.",
   };
 }

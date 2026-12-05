@@ -41,12 +41,14 @@ export default async function OverviewPage() {
       supabase
         .from("notifications")
         .select("id, kind, title, body, href, read_at, created_at")
+        .eq("user_id", profile.id)
         .is("read_at", null)
         .order("created_at", { ascending: false })
         .limit(3),
       supabase
         .from("notifications")
         .select("id", { count: "exact", head: true })
+        .eq("user_id", profile.id)
         .is("read_at", null),
       getDashboardActivity(profile.id),
     ]);

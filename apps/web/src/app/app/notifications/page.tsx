@@ -6,6 +6,7 @@ import { Badge, Button, Card, CardContent } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { relativeTime, type NotificationRow } from "@/lib/notifications";
 import { markNotificationsReadAction } from "@/server/actions/notifications";
+import { requireProfile } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Notifications" };
@@ -16,17 +17,20 @@ export default async function NotificationsPage({
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const query = await searchParams;
+  const profile = await requireProfile();
   const supabase = await createSupabaseServerClient();
   const [{ data }, { data: preferenceData }] = await Promise.all([
     supabase
       .from("notifications")
       .select("id, kind, title, body, href, read_at, created_at")
+      .eq("user_id", profile.id)
       .order("read_at", { ascending: true, nullsFirst: true })
       .order("created_at", { ascending: false })
       .limit(50),
     supabase
       .from("notification_preferences")
       .select("category, channel, enabled, reminder_time")
+      .eq("user_id", profile.id)
       .limit(40),
   ]);
 
