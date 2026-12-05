@@ -118,7 +118,7 @@ export function PhoneVerification({
               name="channel"
               value="sms"
               size="sm"
-              variant="primary"
+              variant={voiceEnabled ? "secondary" : "primary"}
               onClick={() => setUsedVoice(false)}
               disabled={requesting}
             >
@@ -130,7 +130,7 @@ export function PhoneVerification({
                 name="channel"
                 value="voice"
                 size="sm"
-                variant="secondary"
+                variant="primary"
                 onClick={() => setUsedVoice(true)}
                 disabled={requesting}
               >
