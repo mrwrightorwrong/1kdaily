@@ -6,7 +6,7 @@ import { requireUser } from "@/server/auth/session";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { sendSms, smsConfigured } from "@/server/messaging/sms";
-import { sendVoiceOtp, voiceOtpConfigured } from "@/server/messaging/voice-otp";
+import { sendVoiceOtp, voiceOtpConfigured, voiceOtpProvider } from "@/server/messaging/voice-otp";
 import type { FormState } from "@/lib/form";
 
 const PHONE = /^\+[1-9][0-9]{7,14}$/;
@@ -52,7 +52,7 @@ export async function requestPhoneCodeAction(
     return { status: "error", message: "Phone verification is not configured on the server." };
   }
 
-  const vendor = channel === "voice" ? "smartsms" : "termii";
+  const vendor = channel === "voice" ? (voiceOtpProvider() ?? "smartsms") : "termii";
 
   const supabase = await createSupabaseServerClient();
   const { data: id, error } = await supabase.rpc("create_phone_verification", {

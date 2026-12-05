@@ -91,6 +91,21 @@ check(
   defaults.error ?? JSON.stringify(row(defaults)),
 );
 
+const kudisms = await sql(`begin; ${setup}
+  ${asUser(A)}
+  select public.create_phone_verification('${PHONE}', '${HASH}', 'kudisms', 'voice');
+  create temp table _r on commit drop as
+    select public.confirm_phone_verification('${PHONE}', '${HASH}') as result;
+  reset role;
+  select (select result from _r) as result,
+         (select vendor from public.user_verifications where user_id = '${A}' and kind='phone') as vendor;
+  rollback;`);
+check(
+  "KudiSMS voice codes store the correct vendor",
+  kudisms.ok && row(kudisms).result === "verified" && row(kudisms).vendor === "kudisms",
+  kudisms.error ?? JSON.stringify(row(kudisms)),
+);
+
 const rateLimit = await sql(`begin; ${setup}
   ${asUser(A)}
   select public.create_phone_verification('${PHONE}', '${HASH}');
