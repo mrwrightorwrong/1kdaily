@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { ADMIN_NAV, CURRENT_PHASE } from "@/lib/nav";
+import { ADMIN_NAV } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 
 export function AdminSidebar() {
@@ -48,22 +48,13 @@ export function AdminSidebar() {
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <div className="rounded-xl bg-white/5 p-3 ring-1 ring-inset ring-white/10">
-          <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.12em] text-[#ffffff9e]">
-            Phase {CURRENT_PHASE}
-          </p>
-          <p className="mt-1.5 text-[0.6875rem] leading-relaxed text-[#ffffffc7]">
-            All planned phases are live. Offline caching is active; financial data is never served
-            from cache.
-          </p>
-          <Link
-            href="/app"
-            className="mt-2 inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-brand-300 hover:underline"
-          >
-            Consumer app
-            <ArrowUpRight className="size-3" aria-hidden />
-          </Link>
-        </div>
+        <Link
+          href="/app"
+          className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2.5 text-[0.6875rem] font-semibold text-white ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/10"
+        >
+          Consumer app
+          <ArrowUpRight className="size-3.5 text-brand-300" aria-hidden />
+        </Link>
       </div>
     </aside>
   );
