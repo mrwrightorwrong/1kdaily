@@ -17,6 +17,7 @@ exports, rate limits, headers and money integrity.
 | Uploads | Private bucket, size/MIME limits, and now file-signature checks (PDF/JPEG/PNG/WebP) |
 | Open redirect | `safeNextPath` on sign-in and auth callbacks |
 | Headers | CSP nonce, frame deny, nosniff, referrer policy, HSTS |
+| Dependencies | `npm audit` reports 0 vulnerabilities across production and dev |
 
 ## Fixes in this pass
 
