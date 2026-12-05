@@ -3,7 +3,8 @@
 **Route:** `/admin/settings` · **View:** `admin:read` · **Publish:** `config:write`
 
 The Settings screen manages the **loan eligibility policy**. Product prices, fees and tenors stay
-under `/admin/products` so there is one place for each kind of rule.
+under `/admin/products` so there is one place for each kind of rule. The **risk policy** has its own
+versioned page at `/admin/settings/risk`; see `docs/admin-risk.md`.
 
 ## Why versions, not edits
 

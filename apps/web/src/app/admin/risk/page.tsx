@@ -48,6 +48,42 @@ type BehindRow = {
   status: string;
 };
 
+type RiskConfig = {
+  overdueWarningDays: number;
+  overdueCriticalDays: number;
+  savingsShortfallWarningPercent: number;
+  savingsShortfallCriticalPercent: number;
+  kycStaleDays: number;
+  guarantorStaleDays: number;
+  collateralStaleDays: number;
+};
+
+type RiskPolicy = {
+  version: string;
+  config: RiskConfig;
+};
+
+type RiskFlags = {
+  policy_version: string;
+  overdue_warning: string;
+  overdue_critical: string;
+  savings_warning: string;
+  savings_critical: string;
+  kyc_stale: string;
+  guarantor_stale: string;
+  collateral_stale: string;
+};
+
+function severity(
+  value: number,
+  warning: number,
+  critical: number,
+): "critical" | "warning" | null {
+  if (value >= critical) return "critical";
+  if (value >= warning) return "warning";
+  return null;
+}
+
 const CONSTRAINT_LABELS: Record<string, string> = {
   multiplier: "Savings multiplier",
   savings: "Eligible savings",
@@ -98,51 +134,63 @@ export default async function AdminRiskPage() {
   }
 
   const canKyc = permissions.includes("kyc:read");
+  const canWrite = permissions.includes("config:write");
   const admin = createSupabaseAdminClient();
-  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
 
   const emptyCount = Promise.resolve({ count: 0, error: null });
-  const [snapshotResult, overdueResult, behindResult, guarantors, collateral, kycQueue, kycStale] =
-    await Promise.all([
-      admin.rpc("admin_risk_snapshot"),
-      admin.rpc("admin_risk_overdue", { p_limit: 20 }),
-      admin.rpc("admin_savings_overview", {
-        p_search: null,
-        p_status: null,
-        p_attention: true,
-        p_limit: 6,
-      }),
-      admin
-        .from("guarantors")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["invited", "accepted"]),
-      admin
-        .from("collateral_records")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["submitted", "pending_verification", "under_review"]),
-      canKyc
-        ? admin
-            .from("identity_documents")
-            .select("id", { count: "exact", head: true })
-            .in("status", ["pending", "needs_review"])
-        : emptyCount,
-      canKyc
-        ? admin
-            .from("identity_documents")
-            .select("id", { count: "exact", head: true })
-            .in("status", ["pending", "needs_review"])
-            .lt("created_at", sevenDaysAgo)
-        : emptyCount,
-    ]);
+  const [
+    policyResult,
+    snapshotResult,
+    overdueResult,
+    behindResult,
+    guarantors,
+    collateral,
+    kycQueue,
+    flagsResult,
+  ] = await Promise.all([
+    admin
+      .from("risk_policies")
+      .select("version, config")
+      .eq("is_active", true)
+      .maybeSingle(),
+    admin.rpc("admin_risk_snapshot"),
+    admin.rpc("admin_risk_overdue", { p_limit: 20 }),
+    admin.rpc("admin_savings_overview", {
+      p_search: null,
+      p_status: null,
+      p_attention: true,
+      p_limit: 6,
+    }),
+    admin
+      .from("guarantors")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["invited", "accepted"]),
+    admin
+      .from("collateral_records")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["submitted", "pending_verification", "under_review"]),
+    canKyc
+      ? admin
+          .from("identity_documents")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["pending", "needs_review"])
+      : emptyCount,
+    admin.rpc("admin_risk_flags"),
+  ]);
 
+  const policy = (policyResult.data as unknown as RiskPolicy | null) ?? null;
+  const config = policy?.config ?? null;
+  const flags = ((flagsResult.data ?? []) as RiskFlags[])[0] ?? null;
   const snapshot = ((snapshotResult.data ?? []) as Snapshot[])[0] ?? null;
   const overdue = (overdueResult.data ?? []) as OverdueRow[];
   const behind = (behindResult.data ?? []) as BehindRow[];
   const guarantorCount = countOf(guarantors);
   const collateralCount = countOf(collateral);
   const kycCount = canKyc ? countOf(kycQueue) : null;
-  const kycStaleCount = canKyc ? countOf(kycStale) : null;
+  const kycStaleCount = canKyc && flags ? Number(flags.kyc_stale) : null;
   const error = snapshotResult.error ?? overdueResult.error ?? behindResult.error;
+  const criticalFlags = flags ? Number(flags.overdue_critical) + Number(flags.savings_critical) : 0;
+  const warningFlags = flags ? Number(flags.overdue_warning) + Number(flags.savings_warning) : 0;
 
   return (
     <div className="animate-rise space-y-4">
@@ -150,11 +198,11 @@ export default async function AdminRiskPage() {
         <div>
           <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">Risk</h1>
           <p className="mt-1 max-w-2xl text-[0.8125rem] text-muted">
-            Raw indicators from stored records. No risk score or approval threshold is applied here;
-            this screen only exposes what is already recorded.
+            Raw indicators plus attention flags from the active risk policy. Flags never block or
+            restrict an account; staff still make every decision.
           </p>
         </div>
-        <Badge variant="neutral">Indicators · read only</Badge>
+        <Badge variant="neutral">Flags · read only</Badge>
       </div>
 
       {error ? (
@@ -162,6 +210,49 @@ export default async function AdminRiskPage() {
           Could not load risk indicators: {error.message}
         </div>
       ) : null}
+
+      {policy && flags ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <ShieldAlert className="size-4 text-warn-600" aria-hidden />
+            <span className="text-[0.75rem] font-medium text-ink-900">Policy {policy.version}</span>
+            <Badge variant={criticalFlags > 0 ? "danger" : "success"}>
+              {criticalFlags} critical
+            </Badge>
+            <Badge variant={warningFlags > 0 ? "warning" : "neutral"}>
+              {warningFlags} warning
+            </Badge>
+            {canKyc && kycStaleCount ? (
+              <span className="text-[0.6875rem] text-subtle">
+                {kycStaleCount} review{kycStaleCount === 1 ? "" : "s"} older than{" "}
+                {config?.kycStaleDays ?? 7} days
+              </span>
+            ) : null}
+          </div>
+          {canWrite ? (
+            <Link
+              href="/admin/settings/risk"
+              className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+            >
+              Configure policy
+            </Link>
+          ) : null}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3">
+          <p className="text-[0.6875rem] text-muted">
+            No active risk policy. Flags are off; the figures below are raw indicators only.
+          </p>
+          {canWrite ? (
+            <Link
+              href="/admin/settings/risk"
+              className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+            >
+              Create a policy
+            </Link>
+          ) : null}
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
@@ -199,7 +290,7 @@ export default async function AdminRiskPage() {
             {canKyc ? (kycCount ?? "—") : snapshot ? Number(snapshot.assessments_30d) : "—"}
             {canKyc && kycStaleCount ? (
               <span className="text-[0.625rem] font-medium text-warn-700">
-                {kycStaleCount} over 7 days
+                {kycStaleCount} over {config?.kycStaleDays ?? 7} days
               </span>
             ) : null}
           </p>
@@ -243,6 +334,18 @@ export default async function AdminRiskPage() {
                       <p className="mt-0.5 text-[0.625rem] text-subtle">
                         Due {day(row.due_date)} · {row.days_overdue} day
                         {row.days_overdue === 1 ? "" : "s"} overdue · {row.status.replace(/_/g, " ")}
+                        {config ? (
+                          <>
+                            {" "}
+                            <SeverityBadge
+                              level={severity(
+                                row.days_overdue,
+                                config.overdueWarningDays,
+                                config.overdueCriticalDays,
+                              )}
+                            />
+                          </>
+                        ) : null}
                       </p>
                     </div>
                     <p className="text-[0.8125rem] font-semibold text-ink-900">
@@ -276,12 +379,28 @@ export default async function AdminRiskPage() {
             ) : (
               behind.map((row) => {
                 const shortfall = BigInt(row.due_kobo) - BigInt(row.paid_kobo);
+                const shortfallPercent =
+                  BigInt(row.due_kobo) > 0n
+                    ? Number((shortfall * 100n) / BigInt(row.due_kobo))
+                    : 0;
                 return (
                   <div key={row.plan_id} className="flex items-start justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5">
                     <div>
                       <p className="text-[0.75rem] font-semibold text-ink-900">{nameOf(row)}</p>
                       <p className="mt-0.5 text-[0.625rem] text-subtle">
-                        {row.plan_name} · {row.status}
+                        {row.plan_name} · {row.status} · {shortfallPercent}% behind
+                        {config ? (
+                          <>
+                            {" "}
+                            <SeverityBadge
+                              level={severity(
+                                shortfallPercent,
+                                config.savingsShortfallWarningPercent,
+                                config.savingsShortfallCriticalPercent,
+                              )}
+                            />
+                          </>
+                        ) : null}
                       </p>
                     </div>
                     <p className="text-right text-[0.8125rem] font-semibold text-ink-900">
@@ -376,11 +495,19 @@ export default async function AdminRiskPage() {
       </div>
 
       <p className="text-[0.625rem] leading-relaxed text-subtle">
-        This page does not approve, decline, score or rank anyone. Thresholds and risk policies are
-        not configured yet; the figures are raw counts and amounts from the stored schedules, plans,
-        assessments and review queues. Every lookup is permission-gated and read only.
+        This page does not approve, decline, score or rank anyone. Flags use the active risk policy
+        as attention markers only; they never restrict an account. Figures are raw counts and amounts
+        from the stored schedules, plans, assessments and review queues. Every lookup is
+        permission-gated and read only.
       </p>
     </div>
+  );
+}
+
+function SeverityBadge({ level }: { readonly level: "critical" | "warning" | null }) {
+  if (!level) return null;
+  return (
+    <Badge variant={level === "critical" ? "danger" : "warning"}>{level}</Badge>
   );
 }
 

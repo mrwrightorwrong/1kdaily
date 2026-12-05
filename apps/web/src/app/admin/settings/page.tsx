@@ -131,6 +131,23 @@ export default async function AdminSettingsPage({
       ) : null}
 
       <Card>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div>
+            <p className="text-[0.875rem] font-semibold text-ink-900">Risk policy</p>
+            <p className="mt-0.5 text-[0.6875rem] text-muted">
+              Flag-only thresholds for overdue installments, savings shortfall and review queues.
+            </p>
+          </div>
+          <Link
+            href="/admin/settings/risk"
+            className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+          >
+            Open risk policy
+          </Link>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader>
           <div>
             <CardTitle>Active eligibility policy</CardTitle>
