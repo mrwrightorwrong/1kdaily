@@ -8,7 +8,7 @@ exports, rate limits, headers and money integrity.
 | Area | Result |
 |---|---|
 | RLS | Every table in `public` has RLS enabled; no `using (true)` write policies |
-| Security-definer functions | No function executable by `anon`; each checks `auth.uid()` or a permission |
+| Security-definer functions | No function executable by `anon`; the customer-facing and staff functions reviewed here check `auth.uid()` or a permission |
 | Paystack webhook | HMAC over raw body, event idempotency, transaction re-verification |
 | Cron routes | Bearer secret, now compared in constant time |
 | MFA | TOTP verified through Supabase; protected routes redirect `aal1` sessions to `/mfa`; unenrolling a verified factor requires `aal2` (tested directly against Supabase) |
