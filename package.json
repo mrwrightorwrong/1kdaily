@@ -20,6 +20,7 @@
     "qa": "node tools/qa/probe.mjs",
     "qa:mobile": "node tools/qa/mobile.mjs",
     "qa:sections": "node tools/qa/sections.mjs",
+    "qa:regression": "node tools/qa/regression.mjs",
     "e2e": "node tools/qa/e2e-phase2.mjs",
     "e2e:phase3": "node tools/qa/e2e-phase3.mjs",
     "db:sql": "node tools/db/sql.mjs",

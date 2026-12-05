@@ -50,4 +50,5 @@ exports, rate limits, headers and money integrity.
 ## Test status
 
 RLS **46/46**, hardening **8/8**, admin users **10/10**, phone **7/7**, voice **8/8**, plus the
-existing savings, withdrawals, reports, settings and risk suites.
+existing savings, withdrawals, reports, settings and risk suites. The read-only browser regression
+suite (`npm run qa:regression`) covers 32 public, customer and staff checks.
