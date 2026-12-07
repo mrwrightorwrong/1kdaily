@@ -5,6 +5,7 @@ export type Kpi = {
   readonly key: string;
   readonly label: string;
   readonly source: string;
+  readonly href: string;
   readonly value: bigint | number | null;
   readonly format: "count" | "money";
 };
@@ -180,20 +181,21 @@ export async function getAdminAnalytics(permissions: readonly string[]): Promise
   }
 
   const kpis: Kpi[] = [
-    { key: "users", label: "Registered users", source: "user_profiles", value: profiles.count, format: "count" },
-    { key: "kyc", label: "Verified identities", source: "identity_documents", value: identities.count, format: "count" },
+    { key: "users", label: "Registered users", source: "user_profiles", href: "/admin/users", value: profiles.count, format: "count" },
+    { key: "kyc", label: "Verified identities", source: "identity_documents", href: "/admin/kyc", value: identities.count, format: "count" },
     {
       key: "savers",
       label: "Active savers",
       source: "savings_plans",
+      href: "/admin/savings",
       value: plans.data ? new Set((plans.data as Array<{ user_id: string }>).map((p) => p.user_id)).size : null,
       format: "count",
     },
-    { key: "savings", label: "Confirmed savings", source: "ledger 2200-*", value: has("savings:read") ? eligibleSavings : null, format: "money" },
-    { key: "loans", label: "Active loans", source: "loan_applications", value: applications.count, format: "count" },
-    { key: "outstanding", label: "Outstanding loans", source: "repayment schedule", value: has("loans:read") ? outstanding : null, format: "money" },
-    { key: "exceptions", label: "Recon. exceptions", source: "reconciliation", value: exceptions.count, format: "count" },
-    { key: "fees", label: "Fee income", source: "ledger 4010", value: has("finance:read") ? feeIncome : null, format: "money" },
+    { key: "savings", label: "Confirmed savings", source: "ledger 2200-*", href: "/admin/savings", value: has("savings:read") ? eligibleSavings : null, format: "money" },
+    { key: "loans", label: "Active loans", source: "loan_applications", href: "/admin/loans", value: applications.count, format: "count" },
+    { key: "outstanding", label: "Outstanding loans", source: "repayment schedule", href: "/admin/loans", value: has("loans:read") ? outstanding : null, format: "money" },
+    { key: "exceptions", label: "Recon. exceptions", source: "reconciliation", href: "/admin/finance", value: exceptions.count, format: "count" },
+    { key: "fees", label: "Fee income", source: "ledger 4010", href: "/admin/finance", value: has("finance:read") ? feeIncome : null, format: "money" },
   ];
 
   const queues: Queue[] = [

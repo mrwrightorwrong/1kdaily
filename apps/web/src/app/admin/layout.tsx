@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { AdminMobileNav } from "@/components/admin/admin-mobile-nav";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Badge, buttonVariants } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getPermissions, requireUser } from "@/server/auth/session";
@@ -28,7 +29,8 @@ export default async function AdminLayout({ children }: { readonly children: Rea
             <span className="text-[0.8125rem] font-semibold text-ink-900">Operations console</span>
             <Badge variant="neutral">Staff console</Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             <span className="hidden text-[0.6875rem] text-subtle sm:block">{user.email}</span>
             <Link
               href="/app"

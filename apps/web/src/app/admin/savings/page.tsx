@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, Lock, PiggyBank, Search } from "lucide-react";
+import { AlertTriangle, CalendarClock, PiggyBank, Search, Target, Wallet } from "lucide-react";
 import { Money } from "@/components/finance/money";
-import { Badge, Button, Card, CardContent, buttonVariants } from "@/components/ui/primitives";
-import { cn } from "@/lib/cn";
+import {
+  AdminAlert,
+  AdminEmpty,
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/admin-ui";
+import { Badge, Button, Card, CardContent } from "@/components/ui/primitives";
 import { getPermissions, requireUser } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
@@ -75,19 +83,15 @@ export default async function AdminSavingsPage({
 
   if (!permissions.includes("savings:read")) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-canvas text-muted ring-1 ring-line">
-          <Lock className="size-5" strokeWidth={1.9} aria-hidden />
-        </span>
-        <h1 className="mt-4 text-[1.25rem] font-semibold text-ink-900">Restricted</h1>
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-          Your account does not hold the <code className="text-[0.75rem]">savings:read</code>{" "}
-          permission. Ask a platform administrator to grant it through a role if you need access.
-        </p>
-        <Link href="/admin" className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-5")}>
-          Back to console
-        </Link>
-      </div>
+      <AdminPage>
+        <AdminPageHeader eyebrow="Portfolio" title="Savings oversight" icon={PiggyBank} />
+        <Card>
+          <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
+            Your account does not hold the{" "}
+            <code className="text-[0.75rem]">savings:read</code> permission.
+          </CardContent>
+        </Card>
+      </AdminPage>
     );
   }
 
@@ -113,66 +117,67 @@ export default async function AdminSavingsPage({
   const behindPlans = totals ? Number(totals.behind_plans) : 0;
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">
-            Savings oversight
-          </h1>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Every plan, with the amount paid against the amount due so far. Figures come from the
-            stored plan days; nothing is estimated.
-          </p>
-        </div>
-        <Badge variant="neutral">Read only</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Portfolio"
+        title="Savings oversight"
+        description="Every plan, with the amount paid against the amount due so far. Figures come from the stored plan days; nothing is estimated."
+        icon={PiggyBank}
+        badges={<Badge variant="neutral">Read only</Badge>}
+      />
 
       {error || totalError ? (
-        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]">
+        <AdminAlert>
           Could not load savings: {error?.message ?? totalError?.message}
-        </div>
+        </AdminAlert>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Active plans</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {totals ? Number(totals.active_plans) : "—"}
-            <span className="ml-1.5 text-[0.75rem] font-medium text-subtle">
-              of {totals ? Number(totals.plans) : "—"}
-            </span>
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Paid to date</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {totals ? <Money value={BigInt(totals.paid_kobo)} decimals={0} /> : "—"}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Scheduled to date</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {totals ? <Money value={BigInt(totals.due_kobo)} decimals={0} /> : "—"}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Needs attention</p>
-          <p className="mt-1 flex flex-wrap items-baseline gap-1.5 text-[1.375rem] font-semibold text-ink-900">
-            {totals ? behindPlans : "—"}
-            <span className="text-[0.75rem] font-medium text-subtle">plans behind</span>
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-subtle">
-            {totals ? `${attentionDays} missed / grace days` : ""}
-          </p>
-        </Card>
-      </div>
+      <AdminStatGrid>
+        <AdminStat
+          icon={PiggyBank}
+          label="Active plans"
+          value={
+            <>
+              {totals ? Number(totals.active_plans) : "—"}
+              <span className="ml-1.5 text-[0.75rem] font-medium text-subtle">
+                of {totals ? Number(totals.plans) : "—"}
+              </span>
+            </>
+          }
+          tone="brand"
+        />
+        <AdminStat
+          icon={Wallet}
+          label="Paid to date"
+          value={totals ? <Money value={BigInt(totals.paid_kobo)} decimals={0} /> : "—"}
+          tone="success"
+        />
+        <AdminStat
+          icon={Target}
+          label="Scheduled to date"
+          value={totals ? <Money value={BigInt(totals.due_kobo)} decimals={0} /> : "—"}
+          tone="info"
+        />
+        <AdminStat
+          icon={CalendarClock}
+          label="Needs attention"
+          value={
+            <>
+              {totals ? behindPlans : "—"}
+              <span className="ml-1.5 text-[0.75rem] font-medium text-subtle">plans behind</span>
+            </>
+          }
+          hint={totals ? `${attentionDays} missed / grace days` : undefined}
+          tone="warning"
+        />
+      </AdminStatGrid>
 
       <Card>
         <CardContent className="p-3">
           <form method="get" className="flex flex-wrap items-end gap-2">
             <label className="min-w-[14rem] flex-1">
               <span className="text-[0.625rem] font-medium text-muted">Search</span>
-              <span className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5">
+              <span className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 transition-colors focus-within:border-line-strong">
                 <Search className="size-3.5 text-subtle" aria-hidden />
                 <input
                   name="q"
@@ -211,7 +216,10 @@ export default async function AdminSavingsPage({
               Filter
             </Button>
             {search || status || attention ? (
-              <Link href="/admin/savings" className="text-[0.75rem] font-medium text-muted hover:text-ink-900">
+              <Link
+                href="/admin/savings"
+                className="text-[0.75rem] font-medium text-muted hover:text-ink-900"
+              >
                 Clear
               </Link>
             ) : null}
@@ -220,15 +228,27 @@ export default async function AdminSavingsPage({
       </Card>
 
       {plans.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
-            {search || status || attention
-              ? "No plans match that filter."
-              : "No savings plans have been created yet."}
-          </CardContent>
-        </Card>
+        <AdminEmpty
+          icon={PiggyBank}
+          title={search || status || attention ? "No plans match that filter" : "No savings plans yet"}
+          description={
+            search || status || attention
+              ? "Try a different search term or clear the filters."
+              : "Plans appear here as soon as a customer starts saving."
+          }
+          action={
+            search || status || attention ? (
+              <Link
+                href="/admin/savings"
+                className="text-[0.75rem] font-semibold text-brand-700 hover:underline"
+              >
+                Clear filters
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {plans.map((plan) => {
             const paid = BigInt(plan.paid_kobo);
             const due = BigInt(plan.due_kobo);
@@ -241,13 +261,15 @@ export default async function AdminSavingsPage({
 
             return (
               <li key={plan.plan_id}>
-                <Card>
-                  <CardContent className="space-y-3 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                <Card className="h-full">
+                  <CardContent className="flex h-full flex-col gap-3 p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 text-[0.9375rem] font-semibold text-ink-900">
-                          {plan.plan_name}
-                          <Badge variant={STATUS_VARIANT[plan.status] ?? "neutral"}>{plan.status}</Badge>
+                          <span className="truncate">{plan.plan_name}</span>
+                          <Badge variant={STATUS_VARIANT[plan.status] ?? "neutral"}>
+                            {plan.status.replace(/_/g, " ")}
+                          </Badge>
                           {struggling ? (
                             <Badge variant="warning">
                               <AlertTriangle className="mr-1 size-3" aria-hidden />
@@ -270,12 +292,13 @@ export default async function AdminSavingsPage({
                           ) : null}
                         </p>
                         <p className="mt-0.5 text-[0.625rem] text-subtle">
-                          {plan.product_name} · <Money value={BigInt(plan.daily_kobo)} decimals={0} />/day ·{" "}
-                          {plan.duration_days} days · {day(plan.start_date)} to {day(plan.end_date)}
+                          {plan.product_name} · <Money value={BigInt(plan.daily_kobo)} decimals={0} />
+                          /day · {plan.duration_days} days · {day(plan.start_date)} to{" "}
+                          {day(plan.end_date)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[0.8125rem] font-semibold text-ink-900">
+                        <p className="text-[0.875rem] font-semibold text-ink-900">
                           <Money value={paid} decimals={0} />
                           {plan.status === "completed" ? (
                             <span className="text-[0.6875rem] font-medium text-subtle"> paid</span>
@@ -317,7 +340,7 @@ export default async function AdminSavingsPage({
                         </span>
                         <span>{due > 0n ? `${Math.min(100, percent)}%` : "—"}</span>
                       </div>
-                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-line">
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-canvas ring-1 ring-inset ring-line">
                         <div
                           className="h-full rounded-full bg-brand-600"
                           style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
@@ -325,7 +348,7 @@ export default async function AdminSavingsPage({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.625rem] text-subtle">
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2.5 text-[0.625rem] text-subtle">
                       <span>Last paid activity: {day(plan.last_paid_at)}</span>
                       <span>Next due: {day(plan.next_due)}</span>
                     </div>
@@ -337,14 +360,11 @@ export default async function AdminSavingsPage({
         </ul>
       )}
 
-      <div className="flex items-start gap-2 rounded-xl border border-line bg-surface p-3.5">
-        <PiggyBank className="mt-0.5 size-4 shrink-0 text-brand-700" strokeWidth={1.9} aria-hidden />
-        <p className="text-[0.625rem] leading-relaxed text-subtle">
-          Showing up to 100 plans. “Scheduled to date” includes plan days on or before today, whatever
-          their status, so missed days remain visible. “Needs attention” only counts live plans. This
-          screen changes nothing; use the customer’s own plan page or the withdrawal queue for actions.
-        </p>
-      </div>
-    </div>
+      <AdminNote icon={PiggyBank}>
+        Showing up to 100 plans. “Scheduled to date” includes plan days on or before today, whatever
+        their status, so missed days remain visible. “Needs attention” only counts live plans. This
+        screen changes nothing; use the customer’s own plan page or the withdrawal queue for actions.
+      </AdminNote>
+    </AdminPage>
   );
 }

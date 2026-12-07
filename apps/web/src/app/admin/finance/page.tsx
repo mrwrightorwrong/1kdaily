@@ -1,5 +1,20 @@
 import type { Metadata } from "next";
+import { AlertTriangle, Banknote, CircleDollarSign, Landmark, RefreshCw } from "lucide-react";
 import { Money } from "@/components/finance/money";
+import {
+  AdminEmpty,
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminSection,
+  AdminStat,
+  AdminStatGrid,
+  AdminTableShell,
+  ADMIN_TH,
+  ADMIN_THEAD_ROW,
+  ADMIN_TR,
+  ADMIN_TD,
+} from "@/components/admin/admin-ui";
 import { Badge, Card, CardContent } from "@/components/ui/primitives";
 import { getPermissions, requireUser } from "@/server/auth/session";
 import { createSupabaseAdminClient } from "@/server/supabase/admin";
@@ -49,14 +64,15 @@ export default async function AdminFinancePage() {
 
   if (!canRead) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-[1.5rem] font-semibold text-ink-900">Finance</h1>
+      <AdminPage>
+        <AdminPageHeader eyebrow="Treasury" title="Finance" icon={Landmark} />
         <Card>
           <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
-            You need the finance:read permission to view reconciliation data.
+            You need the <code className="text-[0.75rem]">finance:read</code> permission to view
+            reconciliation data.
           </CardContent>
         </Card>
-      </div>
+      </AdminPage>
     );
   }
 
@@ -93,100 +109,102 @@ export default async function AdminFinancePage() {
     .reduce((sum, entry) => sum + BigInt(entry.total_kobo) - BigInt(entry.paid_kobo), 0n);
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">Finance</h1>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Verified repayments and reconciliation health. Every figure comes from a ledger query.
-          </p>
-        </div>
-        <Badge variant="neutral">Staff only</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Treasury"
+        title="Finance"
+        description="Verified repayments and reconciliation health. Every figure comes from a ledger query."
+        icon={Landmark}
+        badges={<Badge variant="neutral">Staff only</Badge>}
+      />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">
-            Verified repayments
-          </p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            <Money value={collected} dimDecimals />
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-muted">last {repayments.length} records</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Outstanding loans</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            <Money value={outstanding} dimDecimals />
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-muted">across unpaid instalments</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Open exceptions</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">{exceptions.length}</p>
-          <p className="mt-0.5 text-[0.625rem] text-muted">unresolved reconciliation findings</p>
-        </Card>
-      </div>
+      <AdminStatGrid>
+        <AdminStat
+          icon={CircleDollarSign}
+          label="Verified repayments"
+          value={<Money value={collected} dimDecimals />}
+          hint={`last ${repayments.length} records`}
+          tone="success"
+        />
+        <AdminStat
+          icon={Banknote}
+          label="Outstanding loans"
+          value={<Money value={outstanding} dimDecimals />}
+          hint="across unpaid instalments"
+          tone="warning"
+        />
+        <AdminStat
+          icon={AlertTriangle}
+          label="Open exceptions"
+          value={exceptions.length}
+          hint="unresolved reconciliation findings"
+          tone="danger"
+        />
+        <AdminStat
+          icon={RefreshCw}
+          label="Reconciliation runs"
+          value={runs.length}
+          hint="most recent five"
+          tone="info"
+        />
+      </AdminStatGrid>
 
-      <section className="space-y-2">
-        <h2 className="text-[1.125rem] font-semibold tracking-[-0.01em] text-ink-900">
-          Repayments
-        </h2>
-        <Card>
-          <CardContent className="p-0">
-            {repayments.length === 0 ? (
-              <p className="p-8 text-center text-[0.8125rem] text-muted">No verified repayments yet.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[38rem] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-line text-[0.625rem] uppercase tracking-[0.08em] text-subtle">
-                      <th className="px-4 py-3 font-semibold">Loan</th>
-                      <th className="px-4 py-3 font-semibold">Amount</th>
-                      <th className="px-4 py-3 font-semibold">Paid</th>
-                      <th className="px-4 py-3 font-semibold">Reference</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {repayments.map((repayment) => (
-                      <tr key={repayment.id} className="border-b border-line last:border-0">
-                        <td className="px-4 py-3 font-mono text-[0.625rem] text-muted">
-                          {repayment.loan_applications?.reference ?? "—"}
-                        </td>
-                        <td className="px-4 py-3 text-[0.8125rem] font-semibold text-ink-900">
-                          <Money value={BigInt(repayment.amount_kobo)} decimals={0} />
-                        </td>
-                        <td className="px-4 py-3 text-[0.75rem] text-muted">{day(repayment.paid_at)}</td>
-                        <td className="px-4 py-3 font-mono text-[0.625rem] text-subtle">
-                          {repayment.provider_reference.slice(-10)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
+      <AdminSection title="Repayments" description="Provider-verified, newest first.">
+        {repayments.length === 0 ? (
+          <AdminEmpty
+            icon={CircleDollarSign}
+            title="No verified repayments yet"
+            description="Repayments appear after the provider confirms them."
+          />
+        ) : (
+          <AdminTableShell minWidth="38rem">
+            <thead>
+              <tr className={ADMIN_THEAD_ROW}>
+                <th className={ADMIN_TH}>Loan</th>
+                <th className={ADMIN_TH}>Amount</th>
+                <th className={ADMIN_TH}>Paid</th>
+                <th className={ADMIN_TH}>Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {repayments.map((repayment) => (
+                <tr key={repayment.id} className={ADMIN_TR}>
+                  <td className={`${ADMIN_TD} font-mono text-[0.625rem] text-muted`}>
+                    {repayment.loan_applications?.reference ?? "—"}
+                  </td>
+                  <td className={`${ADMIN_TD} text-[0.8125rem] font-semibold text-ink-900`}>
+                    <Money value={BigInt(repayment.amount_kobo)} decimals={0} />
+                  </td>
+                  <td className={`${ADMIN_TD} text-[0.75rem] text-muted`}>{day(repayment.paid_at)}</td>
+                  <td className={`${ADMIN_TD} font-mono text-[0.625rem] text-subtle`}>
+                    {repayment.provider_reference.slice(-10)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </AdminTableShell>
+        )}
+      </AdminSection>
 
-      <section className="space-y-2">
-        <h2 className="text-[1.125rem] font-semibold tracking-[-0.01em] text-ink-900">
-          Reconciliation runs
-        </h2>
-        <Card>
-          <CardContent className="p-0">
-            {runs.length === 0 ? (
-              <p className="p-8 text-center text-[0.8125rem] text-muted">No reconciliation runs yet.</p>
-            ) : (
+      <AdminSection title="Reconciliation runs" description="Automated checks and what they found.">
+        {runs.length === 0 ? (
+          <AdminEmpty
+            icon={RefreshCw}
+            title="No reconciliation runs yet"
+            description="Scheduled checks will record their results here."
+          />
+        ) : (
+          <Card>
+            <CardContent className="p-0">
               <ul className="divide-y divide-line">
                 {runs.map((run) => (
                   <li
                     key={run.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                   >
                     <span className="text-[0.75rem] text-ink-900">
-                      {run.kind} · {day(run.started_at)}
+                      <span className="font-medium capitalize">{run.kind.replace(/_/g, " ")}</span> ·{" "}
+                      {day(run.started_at)}
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="text-[0.6875rem] text-muted">
@@ -199,45 +217,55 @@ export default async function AdminFinancePage() {
                   </li>
                 ))}
               </ul>
-            )}
-          </CardContent>
-        </Card>
-      </section>
+            </CardContent>
+          </Card>
+        )}
+      </AdminSection>
 
-      {exceptions.length > 0 ? (
-        <section className="space-y-2">
-          <h2 className="text-[1.125rem] font-semibold tracking-[-0.01em] text-ink-900">
-            Unresolved exceptions
-          </h2>
+      <AdminSection
+        title="Unresolved exceptions"
+        description="Findings stay open until a finance officer resolves them."
+      >
+        {exceptions.length === 0 ? (
+          <AdminEmpty
+            icon={AlertTriangle}
+            title="Nothing open"
+            description="No unresolved reconciliation findings right now."
+          />
+        ) : (
           <Card>
             <CardContent className="p-0">
               <ul className="divide-y divide-line">
                 {exceptions.map((exception) => (
-                  <li key={exception.id} className="px-4 py-2.5">
+                  <li key={exception.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[0.75rem] font-medium text-ink-900">
                         {exception.kind} · {exception.entity_type}{" "}
-                        {exception.entity_id?.slice(0, 12) ?? ""}
+                        <span className="font-mono text-[0.625rem] text-subtle">
+                          {exception.entity_id?.slice(0, 12) ?? ""}
+                        </span>
                       </span>
                       <Badge variant={exception.severity === "high" ? "danger" : "warning"}>
                         {exception.severity}
                       </Badge>
                     </div>
                     {exception.detail ? (
-                      <p className="mt-1 text-[0.6875rem] text-muted">{exception.detail}</p>
+                      <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
+                        {exception.detail}
+                      </p>
                     ) : null}
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
-        </section>
-      ) : null}
+        )}
+      </AdminSection>
 
-      <p className="text-[0.625rem] leading-relaxed text-subtle">
-        Repayments are only shown after provider verification. Reconciliation findings are left
-        open until a finance officer resolves them; this page never edits ledger rows.
-      </p>
-    </div>
+      <AdminNote icon={Landmark}>
+        Repayments are only shown after provider verification. Reconciliation findings are left open
+        until a finance officer resolves them; this page never edits ledger rows.
+      </AdminNote>
+    </AdminPage>
   );
 }

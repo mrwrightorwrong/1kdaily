@@ -1,7 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Lock, ShieldAlert, TrendingUp } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Fingerprint,
+  HandCoins,
+  ShieldAlert,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { Money } from "@/components/finance/money";
+import {
+  AdminAlert,
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminSection,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/admin-ui";
 import { Badge, Card, CardContent, CardHeader, CardTitle, buttonVariants } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getPermissions, requireUser } from "@/server/auth/session";
@@ -117,19 +134,15 @@ export default async function AdminRiskPage() {
 
   if (!permissions.includes("loans:read")) {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-canvas text-muted ring-1 ring-line">
-          <Lock className="size-5" strokeWidth={1.9} aria-hidden />
-        </span>
-        <h1 className="mt-4 text-[1.25rem] font-semibold text-ink-900">Restricted</h1>
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-          Your account does not hold the <code className="text-[0.75rem]">loans:read</code>{" "}
-          permission.
-        </p>
-        <Link href="/admin" className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-5")}>
-          Back to console
-        </Link>
-      </div>
+      <AdminPage>
+        <AdminPageHeader eyebrow="Credit" title="Risk" icon={ShieldAlert} />
+        <Card>
+          <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
+            Your account does not hold the <code className="text-[0.75rem]">loans:read</code>{" "}
+            permission.
+          </CardContent>
+        </Card>
+      </AdminPage>
     );
   }
 
@@ -193,35 +206,26 @@ export default async function AdminRiskPage() {
   const warningFlags = flags ? Number(flags.overdue_warning) + Number(flags.savings_warning) : 0;
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">Risk</h1>
-          <p className="mt-1 max-w-2xl text-[0.8125rem] text-muted">
-            Raw indicators plus attention flags from the active risk policy. Flags never block or
-            restrict an account; staff still make every decision.
-          </p>
-        </div>
-        <Badge variant="neutral">Flags · read only</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Credit"
+        title="Risk"
+        description="Raw indicators plus attention flags from the active risk policy. Flags never block or restrict an account; staff still make every decision."
+        icon={ShieldAlert}
+        badges={<Badge variant="neutral">Flags · read only</Badge>}
+      />
 
-      {error ? (
-        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]">
-          Could not load risk indicators: {error.message}
-        </div>
-      ) : null}
+      {error ? <AdminAlert>Could not load risk indicators: {error.message}</AdminAlert> : null}
 
       {policy && flags ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
           <div className="flex flex-wrap items-center gap-2">
-            <ShieldAlert className="size-4 text-warn-600" aria-hidden />
-            <span className="text-[0.75rem] font-medium text-ink-900">Policy {policy.version}</span>
-            <Badge variant={criticalFlags > 0 ? "danger" : "success"}>
-              {criticalFlags} critical
-            </Badge>
-            <Badge variant={warningFlags > 0 ? "warning" : "neutral"}>
-              {warningFlags} warning
-            </Badge>
+            <span className="grid size-9 place-items-center rounded-xl bg-warn-50 text-[#8a5a00]">
+              <ShieldAlert className="size-4" aria-hidden />
+            </span>
+            <span className="text-[0.8125rem] font-semibold text-ink-900">Policy {policy.version}</span>
+            <Badge variant={criticalFlags > 0 ? "danger" : "success"}>{criticalFlags} critical</Badge>
+            <Badge variant={warningFlags > 0 ? "warning" : "neutral"}>{warningFlags} warning</Badge>
             {canKyc && kycStaleCount ? (
               <span className="text-[0.6875rem] text-subtle">
                 {kycStaleCount} review{kycStaleCount === 1 ? "" : "s"} older than{" "}
@@ -239,7 +243,7 @@ export default async function AdminRiskPage() {
           ) : null}
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3.5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
           <p className="text-[0.6875rem] text-muted">
             No active risk policy. Flags are off; the figures below are raw indicators only.
           </p>
@@ -254,97 +258,102 @@ export default async function AdminRiskPage() {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Overdue installments</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {snapshot ? Number(snapshot.overdue_installments) : "—"}
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-subtle">
-            {snapshot ? <Money value={BigInt(snapshot.overdue_amount_kobo)} decimals={0} /> : ""} unpaid
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Loans with overdue</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {snapshot ? Number(snapshot.overdue_applications) : "—"}
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-subtle">
-            oldest {snapshot ? day(snapshot.oldest_overdue) : "—"}
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Live plans behind</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            {snapshot ? Number(snapshot.savings_behind_plans) : "—"}
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-subtle">
-            {snapshot ? <Money value={BigInt(snapshot.savings_shortfall_kobo)} decimals={0} /> : ""} short
-          </p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">
-            {canKyc ? "KYC review queue" : "Eligibility checks (30d)"}
-          </p>
-          <p className="mt-1 flex items-center gap-1.5 text-[1.375rem] font-semibold text-ink-900">
-            {canKyc ? (kycCount ?? "—") : snapshot ? Number(snapshot.assessments_30d) : "—"}
-            {canKyc && kycStaleCount ? (
-              <span className="text-[0.625rem] font-medium text-warn-700">
-                {kycStaleCount} over {config?.kycStaleDays ?? 7} days
-              </span>
-            ) : null}
-          </p>
-          <p className="mt-0.5 text-[0.625rem] text-subtle">
-            {canKyc
+      <AdminStatGrid>
+        <AdminStat
+          icon={AlertTriangle}
+          label="Overdue instalments"
+          value={snapshot ? Number(snapshot.overdue_installments) : "—"}
+          hint={
+            snapshot ? (
+              <>
+                <Money value={BigInt(snapshot.overdue_amount_kobo)} decimals={0} /> unpaid
+              </>
+            ) : undefined
+          }
+          tone="danger"
+        />
+        <AdminStat
+          icon={HandCoins}
+          label="Loans with overdue"
+          value={snapshot ? Number(snapshot.overdue_applications) : "—"}
+          hint={`oldest ${snapshot ? day(snapshot.oldest_overdue) : "—"}`}
+          tone="warning"
+        />
+        <AdminStat
+          icon={TrendingUp}
+          label="Live plans behind"
+          value={snapshot ? Number(snapshot.savings_behind_plans) : "—"}
+          hint={
+            snapshot ? (
+              <>
+                <Money value={BigInt(snapshot.savings_shortfall_kobo)} decimals={0} /> short
+              </>
+            ) : undefined
+          }
+          tone="warning"
+        />
+        <AdminStat
+          icon={canKyc ? Fingerprint : Users}
+          label={canKyc ? "KYC review queue" : "Eligibility checks (30d)"}
+          value={
+            <>
+              {canKyc ? (kycCount ?? "—") : snapshot ? Number(snapshot.assessments_30d) : "—"}
+              {canKyc && kycStaleCount ? (
+                <span className="ml-1.5 text-[0.625rem] font-medium text-[#8a5a00]">
+                  {kycStaleCount} over {config?.kycStaleDays ?? 7} days
+                </span>
+              ) : null}
+            </>
+          }
+          hint={
+            canKyc
               ? "pending or needing review"
               : snapshot
                 ? `${Number(snapshot.eligible_30d)} eligible`
-                : ""}
-          </p>
-        </Card>
-      </div>
+                : undefined
+          }
+          tone={canKyc ? "info" : "brand"}
+        />
+      </AdminStatGrid>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Overdue installments</CardTitle>
+              <CardTitle>Overdue instalments</CardTitle>
               <p className="mt-1 text-[0.75rem] text-muted">
                 Unpaid schedule rows past their due date, oldest first.
               </p>
             </div>
-            <AlertTriangle className="size-4 text-warn-600" aria-hidden />
+            <AlertTriangle className="size-4 text-[#8a5a00]" aria-hidden />
           </CardHeader>
           <CardContent className="space-y-2">
             {overdue.length === 0 ? (
-              <p className="rounded-lg bg-canvas px-3 py-4 text-center text-[0.75rem] text-muted">
-                No overdue installments in the stored schedules.
+              <p className="rounded-xl bg-canvas px-3 py-6 text-center text-[0.75rem] text-muted">
+                No overdue instalments in the stored schedules.
               </p>
             ) : (
               overdue.map((row) => (
-                <div key={row.schedule_id} className="rounded-lg border border-line bg-canvas px-3 py-2.5">
+                <div key={row.schedule_id} className="rounded-xl border border-line bg-canvas px-3 py-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-[0.75rem] font-semibold text-ink-900">
                         {nameOf(row)}
-                        <span className="ml-2 text-[0.625rem] font-medium text-subtle">
+                        <span className="ml-2 font-mono text-[0.625rem] font-medium text-subtle">
                           {row.reference}
                         </span>
                       </p>
-                      <p className="mt-0.5 text-[0.625rem] text-subtle">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[0.625rem] text-subtle">
                         Due {day(row.due_date)} · {row.days_overdue} day
                         {row.days_overdue === 1 ? "" : "s"} overdue · {row.status.replace(/_/g, " ")}
                         {config ? (
-                          <>
-                            {" "}
-                            <SeverityBadge
-                              level={severity(
-                                row.days_overdue,
-                                config.overdueWarningDays,
-                                config.overdueCriticalDays,
-                              )}
-                            />
-                          </>
+                          <SeverityBadge
+                            level={severity(
+                              row.days_overdue,
+                              config.overdueWarningDays,
+                              config.overdueCriticalDays,
+                            )}
+                          />
                         ) : null}
                       </p>
                     </div>
@@ -355,7 +364,10 @@ export default async function AdminRiskPage() {
                 </div>
               ))
             )}
-            <Link href="/admin/loans" className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-brand-700 hover:underline">
+            <Link
+              href="/admin/loans"
+              className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-brand-700 hover:underline"
+            >
               Open loan pipeline <ArrowUpRight className="size-3" aria-hidden />
             </Link>
           </CardContent>
@@ -373,7 +385,7 @@ export default async function AdminRiskPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {behind.length === 0 ? (
-              <p className="rounded-lg bg-canvas px-3 py-4 text-center text-[0.75rem] text-muted">
+              <p className="rounded-xl bg-canvas px-3 py-6 text-center text-[0.75rem] text-muted">
                 Every live plan is paid up to date.
               </p>
             ) : (
@@ -384,22 +396,22 @@ export default async function AdminRiskPage() {
                     ? Number((shortfall * 100n) / BigInt(row.due_kobo))
                     : 0;
                 return (
-                  <div key={row.plan_id} className="flex items-start justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5">
+                  <div
+                    key={row.plan_id}
+                    className="flex items-start justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5"
+                  >
                     <div>
                       <p className="text-[0.75rem] font-semibold text-ink-900">{nameOf(row)}</p>
-                      <p className="mt-0.5 text-[0.625rem] text-subtle">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[0.625rem] text-subtle">
                         {row.plan_name} · {row.status} · {shortfallPercent}% behind
                         {config ? (
-                          <>
-                            {" "}
-                            <SeverityBadge
-                              level={severity(
-                                shortfallPercent,
-                                config.savingsShortfallWarningPercent,
-                                config.savingsShortfallCriticalPercent,
-                              )}
-                            />
-                          </>
+                          <SeverityBadge
+                            level={severity(
+                              shortfallPercent,
+                              config.savingsShortfallWarningPercent,
+                              config.savingsShortfallCriticalPercent,
+                            )}
+                          />
                         ) : null}
                       </p>
                     </div>
@@ -411,21 +423,22 @@ export default async function AdminRiskPage() {
                 );
               })
             )}
-            <Link href="/admin/savings" className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-brand-700 hover:underline">
+            <Link
+              href="/admin/savings"
+              className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-brand-700 hover:underline"
+            >
               Open savings oversight <ArrowUpRight className="size-3" aria-hidden />
             </Link>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <div>
               <CardTitle>Review queues</CardTitle>
-              <p className="mt-1 text-[0.75rem] text-muted">
-                Work waiting for a person, not a score.
-              </p>
+              <p className="mt-1 text-[0.75rem] text-muted">Work waiting for a person, not a score.</p>
             </div>
             <ShieldAlert className="size-4 text-subtle" aria-hidden />
           </CardHeader>
@@ -455,26 +468,28 @@ export default async function AdminRiskPage() {
           <CardHeader>
             <div>
               <CardTitle>Eligibility checks</CardTitle>
-              <p className="mt-1 text-[0.75rem] text-muted">Assessments created in the last 30 days.</p>
+              <p className="mt-1 text-[0.75rem] text-muted">
+                Assessments created in the last 30 days.
+              </p>
             </div>
           </CardHeader>
           <CardContent>
             {!snapshot || Number(snapshot.assessments_30d) === 0 ? (
-              <p className="rounded-lg bg-canvas px-3 py-4 text-center text-[0.75rem] text-muted">
+              <p className="rounded-xl bg-canvas px-3 py-6 text-center text-[0.75rem] text-muted">
                 No eligibility assessments in the last 30 days.
               </p>
             ) : (
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-lg bg-canvas p-2.5">
+                  <div className="rounded-xl bg-canvas p-3">
                     <p className="text-[0.5625rem] uppercase tracking-[0.08em] text-subtle">Assessed</p>
-                    <p className="mt-0.5 text-[0.875rem] font-semibold text-ink-900">
+                    <p className="mt-1 text-[0.9375rem] font-semibold text-ink-900">
                       {Number(snapshot.assessments_30d)}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-canvas p-2.5">
+                  <div className="rounded-xl bg-canvas p-3">
                     <p className="text-[0.5625rem] uppercase tracking-[0.08em] text-subtle">Eligible</p>
-                    <p className="mt-0.5 text-[0.875rem] font-semibold text-ink-900">
+                    <p className="mt-1 text-[0.9375rem] font-semibold text-ink-900">
                       {Number(snapshot.eligible_30d)}
                     </p>
                   </div>
@@ -494,21 +509,19 @@ export default async function AdminRiskPage() {
         </Card>
       </div>
 
-      <p className="text-[0.625rem] leading-relaxed text-subtle">
+      <AdminNote icon={ShieldAlert}>
         This page does not approve, decline, score or rank anyone. Flags use the active risk policy
         as attention markers only; they never restrict an account. Figures are raw counts and amounts
         from the stored schedules, plans, assessments and review queues. Every lookup is
         permission-gated and read only.
-      </p>
-    </div>
+      </AdminNote>
+    </AdminPage>
   );
 }
 
 function SeverityBadge({ level }: { readonly level: "critical" | "warning" | null }) {
   if (!level) return null;
-  return (
-    <Badge variant={level === "critical" ? "danger" : "warning"}>{level}</Badge>
-  );
+  return <Badge variant={level === "critical" ? "danger" : "warning"}>{level}</Badge>;
 }
 
 function QueueRow({
@@ -528,19 +541,22 @@ function QueueRow({
         <p className="text-[0.75rem] font-medium text-ink-900">{label}</p>
         <p className="mt-0.5 text-[0.625rem] text-subtle">{note}</p>
       </div>
-      <span className="text-[0.875rem] font-semibold text-ink-900">{value}</span>
+      <span className="flex items-center gap-1.5 text-[0.875rem] font-semibold text-ink-900">
+        {value}
+        {href ? <ArrowUpRight className="size-3 text-subtle" aria-hidden /> : null}
+      </span>
     </>
   );
 
   return href ? (
     <Link
       href={href}
-      className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5 transition-colors hover:border-line-strong"
+      className="flex items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5 transition-colors hover:border-line-strong"
     >
       {content}
     </Link>
   ) : (
-    <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2.5">
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-canvas px-3 py-2.5">
       {content}
     </div>
   );

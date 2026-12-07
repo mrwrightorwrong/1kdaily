@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Download, FileText, HandCoins, Lock, PiggyBank, Receipt, Wallet } from "lucide-react";
+import { Download, FileText, HandCoins, PiggyBank, Receipt, Wallet } from "lucide-react";
+import {
+  AdminAlert,
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminRestricted,
+} from "@/components/admin/admin-ui";
 import { Badge, Card, CardContent, buttonVariants } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getPermissions, requireUser } from "@/server/auth/session";
@@ -65,21 +72,7 @@ export default async function AdminReportsPage({
   const permissions = await getPermissions();
 
   if (!permissions.includes("reports:export")) {
-    return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-canvas text-muted ring-1 ring-line">
-          <Lock className="size-5" strokeWidth={1.9} aria-hidden />
-        </span>
-        <h1 className="mt-4 text-[1.25rem] font-semibold text-ink-900">Restricted</h1>
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-          Your account does not hold the <code className="text-[0.75rem]">reports:export</code>{" "}
-          permission. Ask a platform administrator to grant it through a role if you need access.
-        </p>
-        <Link href="/admin" className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-5")}>
-          Back to console
-        </Link>
-      </div>
-    );
+    return <AdminRestricted permission="reports:export" />;
   }
 
   const query = await searchParams;
@@ -127,22 +120,28 @@ export default async function AdminReportsPage({
     loans: countOf(loans),
     repayments: countOf(repayments),
   };
+  const totalRecords = Object.values(counts).reduce<number>(
+    (sum, count) => sum + (count ?? 0),
+    0,
+  );
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">Reports</h1>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Download the records behind the numbers. Every export is written to the audit log with
-            your account and the date range.
-          </p>
-        </div>
-        <Badge variant="neutral">CSV · audited</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Exports"
+        title="Reports"
+        description="Download the records behind the numbers. Every export is written to the audit log with your account and the date range."
+        icon={FileText}
+        badges={
+          <>
+            <Badge variant="neutral">CSV · audited</Badge>
+            <Badge variant="brand">{totalRecords} records in range</Badge>
+          </>
+        }
+      />
 
       <Card>
-        <CardContent className="p-3">
+        <CardContent className="flex flex-wrap items-end gap-2 p-3">
           <form method="get" className="flex flex-wrap items-end gap-2">
             <label>
               <span className="text-[0.625rem] font-medium text-muted">From</span>
@@ -165,12 +164,16 @@ export default async function AdminReportsPage({
               />
             </label>
             <button className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}>Apply</button>
-            <span className="text-[0.625rem] text-subtle">
-              Dates use West Africa Time (UTC+1).
-            </span>
           </form>
+          <span className="text-[0.625rem] text-subtle">
+            Dates use West Africa Time (UTC+1).
+          </span>
         </CardContent>
       </Card>
+
+      {Object.values(counts).some((count) => count === null) ? (
+        <AdminAlert>Some record counts could not be loaded. Exports may still be available.</AdminAlert>
+      ) : null}
 
       <div className="grid gap-3 md:grid-cols-2">
         {REPORTS.map((report) => {
@@ -179,11 +182,11 @@ export default async function AdminReportsPage({
           const href = `/admin/reports/export?type=${report.type}&from=${from}&to=${to}`;
 
           return (
-            <Card key={report.type} className="flex flex-col">
-              <CardContent className="flex flex-1 flex-col gap-3 py-4">
+            <Card key={report.type} className="group flex flex-col transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-raised">
+              <CardContent className="flex flex-1 flex-col gap-3 p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-2.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-200">
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
                       <Icon className="size-4" strokeWidth={1.9} aria-hidden />
                     </span>
                     <div>
@@ -215,15 +218,12 @@ export default async function AdminReportsPage({
         })}
       </div>
 
-      <div className="flex items-start gap-2 rounded-xl border border-line bg-surface p-3.5">
-        <FileText className="mt-0.5 size-4 shrink-0 text-brand-700" strokeWidth={1.9} aria-hidden />
-        <p className="text-[0.625rem] leading-relaxed text-subtle">
-          Amounts are in naira. Exports contain customer name and email, plan or loan references and
-          financial amounts. BVN/NIN, identity documents, ledger entries and passwords are never
-          included. CSV cells are quoted and formula-prefixed values are neutralised for safe opening
-          in a spreadsheet.
-        </p>
-      </div>
-    </div>
+      <AdminNote icon={FileText}>
+        Amounts are in naira. Exports contain customer name and email, plan or loan references and
+        financial amounts. BVN/NIN, identity documents, ledger entries and passwords are never
+        included. CSV cells are quoted and formula-prefixed values are neutralised for safe opening
+        in a spreadsheet.
+      </AdminNote>
+    </AdminPage>
   );
 }

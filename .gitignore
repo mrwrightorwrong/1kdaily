@@ -32,6 +32,9 @@ test-results/
 .next-start.log
 .next-start.err.log
 
+# Next.js generated agent notes
+apps/web/AGENTS.md
+
 # OS / editor
 .DS_Store
 Thumbs.db

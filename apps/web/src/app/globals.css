@@ -245,6 +245,8 @@
 .dark .bg-gold-100 { background-color: #3a2f12; }
 .dark .text-\[\#7a5605\] { color: #f0c96b; }
 .dark .text-\[\#8a5a00\] { color: #f5cf7a; }
+.dark .bg-info-50 { background-color: #0b2b3a; }
+.dark .text-\[\#0369a1\] { color: #7dd3fc; }
 
 /* Navy surfaces (sidebar, dark buttons, avatars) must stay dark in both modes. */
 .dark .bg-ink-900 { background-color: #0b1739; }

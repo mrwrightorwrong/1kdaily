@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   Ban,
   ChevronDown,
-  Lock,
   RotateCcw,
   Search,
   ShieldAlert,
@@ -13,8 +12,17 @@ import {
   Users,
   UserX,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { Badge, Button, Card, CardContent, buttonVariants } from "@/components/ui/primitives";
+import {
+  AdminAlert,
+  AdminEmpty,
+  AdminFlash,
+  AdminPage,
+  AdminPageHeader,
+  AdminRestricted,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/admin-ui";
+import { Badge, Button, Card, CardContent } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getPermissions, requireUser } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
@@ -78,40 +86,6 @@ function displayName(row: DirectoryRow): string {
   return [row.first_name, row.last_name].filter(Boolean).join(" ") || "Unnamed customer";
 }
 
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  tone,
-}: {
-  readonly icon: LucideIcon;
-  readonly label: string;
-  readonly value: number;
-  readonly tone: "neutral" | "brand" | "warn" | "danger";
-}) {
-  const toneClass = {
-    neutral: "bg-canvas text-muted ring-1 ring-line",
-    brand: "bg-brand-50 text-brand-700",
-    warn: "bg-warn-50 text-[#8a5a00]",
-    danger: "bg-danger-50 text-danger-700",
-  }[tone];
-
-  return (
-    <Card className="flex items-center gap-3 p-4">
-      <span
-        className={cn("grid size-10 shrink-0 place-items-center rounded-xl", toneClass)}
-        aria-hidden
-      >
-        <Icon className="size-[1.05rem]" strokeWidth={2} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">{label}</p>
-        <p className="mt-1 text-[1.375rem] font-semibold leading-none text-ink-900">{value}</p>
-      </div>
-    </Card>
-  );
-}
-
 export default async function AdminUsersPage({
   searchParams,
 }: {
@@ -122,21 +96,7 @@ export default async function AdminUsersPage({
   const query = await searchParams;
 
   if (!permissions.includes("users:read")) {
-    return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-canvas text-muted ring-1 ring-line">
-          <Lock className="size-5" strokeWidth={1.9} aria-hidden />
-        </span>
-        <h1 className="mt-4 text-[1.25rem] font-semibold text-ink-900">Restricted</h1>
-        <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
-          Your account does not hold the <code className="text-[0.75rem]">users:read</code>{" "}
-          permission. Ask a platform administrator to grant it through a role if you need access.
-        </p>
-        <Link href="/admin" className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-5")}>
-          Back to console
-        </Link>
-      </div>
-    );
+    return <AdminRestricted permission="users:read" />;
   }
 
   const canManage = permissions.includes("users:manage");
@@ -167,50 +127,36 @@ export default async function AdminUsersPage({
     "flex flex-col gap-2 md:flex-row md:flex-nowrap md:items-center md:gap-4";
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-brand-700">
-            Directory
-          </p>
-          <h1 className="mt-1 text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">
-            Customers
-          </h1>
-          <p className="mt-1 max-w-2xl text-[0.8125rem] leading-relaxed text-muted">
-            Find an account, check its status and restrict access when needed. Identity documents and
-            BVN/NIN values are never shown here.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="neutral">Staff only</Badge>
-          <Badge variant="brand">{customers.length} in view</Badge>
-        </div>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Directory"
+        title="Customers"
+        description="Find an account, check its status and restrict access when needed. Identity documents and BVN/NIN values are never shown here."
+        icon={Users}
+        badges={
+          <>
+            <Badge variant="neutral">Staff only</Badge>
+            <Badge variant="brand">{customers.length} in view</Badge>
+          </>
+        }
+      />
 
-      {query.error ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]"
-        >
-          {query.error}
-        </div>
-      ) : null}
+      {query.error ? <AdminAlert>{query.error}</AdminAlert> : null}
       {query.done ? (
-        <div
-          role="status"
-          className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-[0.75rem] text-brand-800"
-        >
-          <ShieldCheck className="size-4 shrink-0" aria-hidden />
-          {DONE[query.done] ?? "Account status updated."}
-        </div>
+        <AdminFlash>
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden />
+            {DONE[query.done] ?? "Account status updated."}
+          </span>
+        </AdminFlash>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={Users} label="In view" value={customers.length} tone="neutral" />
-        <Stat icon={UserCheck} label="Active" value={active} tone="brand" />
-        <Stat icon={ShieldAlert} label="Restricted" value={restricted} tone="warn" />
-        <Stat icon={Ban} label="Suspended or closed" value={blocked} tone="danger" />
-      </div>
+      <AdminStatGrid>
+        <AdminStat icon={Users} label="In view" value={customers.length} tone="neutral" />
+        <AdminStat icon={UserCheck} label="Active" value={active} tone="success" />
+        <AdminStat icon={ShieldAlert} label="Restricted" value={restricted} tone="warning" />
+        <AdminStat icon={Ban} label="Suspended or closed" value={blocked} tone="danger" />
+      </AdminStatGrid>
 
       <Card>
         <CardContent className="space-y-3 p-3">
@@ -276,28 +222,25 @@ export default async function AdminUsersPage({
           </CardContent>
         </Card>
       ) : customers.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <span className="grid size-11 place-items-center rounded-2xl bg-canvas text-muted ring-1 ring-line">
-              <Users className="size-5" strokeWidth={1.8} aria-hidden />
-            </span>
-            <div>
-              <p className="text-[0.875rem] font-semibold text-ink-900">
-                {search || status ? "No accounts match that search" : "No customer accounts yet"}
-              </p>
-              <p className="mt-1 text-[0.75rem] text-muted">
-                {search || status
-                  ? "Try a different name, email or status."
-                  : "New customers will appear here once they sign up."}
-              </p>
-            </div>
-            {search || status ? (
-              <Link href="/admin/users" className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}>
+        <AdminEmpty
+          icon={Users}
+          title={search || status ? "No accounts match that search" : "No customer accounts yet"}
+          description={
+            search || status
+              ? "Try a different name, email or status."
+              : "New customers will appear here once they sign up."
+          }
+          action={
+            search || status ? (
+              <Link
+                href="/admin/users"
+                className="text-[0.75rem] font-semibold text-brand-700 hover:underline"
+              >
                 Reset filters
               </Link>
-            ) : null}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <Card>
           <CardContent className="p-0">
@@ -489,6 +432,6 @@ export default async function AdminUsersPage({
       <p className="text-[0.625rem] leading-relaxed text-subtle">
         Showing the 100 most recent matches. Status changes are recorded with your account and reason.
       </p>
-    </div>
+    </AdminPage>
   );
 }

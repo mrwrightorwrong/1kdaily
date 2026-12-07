@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
+import { Banknote, Clock3, Send, Wallet } from "lucide-react";
 import { Money } from "@/components/finance/money";
+import {
+  AdminAlert,
+  AdminEmpty,
+  AdminFlash,
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/admin-ui";
 import { Badge, Button, Card, CardContent, buttonVariants } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getPermissions, requireUser } from "@/server/auth/session";
@@ -63,14 +74,15 @@ export default async function AdminWithdrawalsPage({
 
   if (!canView) {
     return (
-      <div className="space-y-3">
-        <h1 className="text-[1.5rem] font-semibold text-ink-900">Withdrawals</h1>
+      <AdminPage>
+        <AdminPageHeader eyebrow="Treasury" title="Withdrawals" icon={Wallet} />
         <Card>
           <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
-            You need the finance:read or withdrawals:approve permission to view this queue.
+            You need the <code className="text-[0.75rem]">finance:read</code> or{" "}
+            <code className="text-[0.75rem]">withdrawals:approve</code> permission to view this queue.
           </CardContent>
         </Card>
-      </div>
+      </AdminPage>
     );
   }
 
@@ -102,54 +114,37 @@ export default async function AdminWithdrawalsPage({
     .reduce((sum, row) => sum + BigInt(row.amount_kobo), 0n);
 
   return (
-    <div className="animate-rise space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">Withdrawals</h1>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Approve or reject requests, then record the payout reference. The ledger is posted only
-            when a payout is recorded.
-          </p>
-        </div>
-        <Badge variant="neutral">Staff only</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Treasury"
+        title="Withdrawals"
+        description="Approve or reject requests, then record the payout reference. The ledger is posted only when a payout is recorded."
+        icon={Wallet}
+        badges={<Badge variant="neutral">Staff only</Badge>}
+      />
 
-      {query.error ? (
-        <div role="alert" className="rounded-xl border border-danger-600/25 bg-danger-50 px-3.5 py-3 text-[0.75rem] text-[#8f1d1d]">
-          {query.error}
-        </div>
-      ) : null}
-      {query.done ? (
-        <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-[0.75rem] text-brand-800">
-          {DONE[query.done] ?? "Action completed."}
-        </div>
-      ) : null}
+      {query.error ? <AdminAlert>{query.error}</AdminAlert> : null}
+      {query.done ? <AdminFlash>{DONE[query.done] ?? "Action completed."}</AdminFlash> : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Awaiting decision</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">{pending}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Approved, unpaid</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">{approved}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-[0.5625rem] uppercase tracking-[0.1em] text-subtle">Recent payouts</p>
-          <p className="mt-1 text-[1.375rem] font-semibold text-ink-900">
-            <Money value={paidTotal} decimals={0} />
-          </p>
-        </Card>
-      </div>
+      <AdminStatGrid className="sm:grid-cols-3 xl:grid-cols-3">
+        <AdminStat icon={Clock3} label="Awaiting decision" value={pending} tone="warning" />
+        <AdminStat icon={Send} label="Approved, unpaid" value={approved} tone="info" />
+        <AdminStat
+          icon={Banknote}
+          label="Recent payouts"
+          value={<Money value={paidTotal} decimals={0} />}
+          tone="success"
+        />
+      </AdminStatGrid>
 
       {withdrawals.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center text-[0.8125rem] text-muted">
-            No withdrawal requests yet.
-          </CardContent>
-        </Card>
+        <AdminEmpty
+          icon={Wallet}
+          title="No withdrawal requests yet"
+          description="Customer withdrawal requests will appear here for a decision."
+        />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 xl:grid-cols-2">
           {withdrawals.map((withdrawal) => {
             const profile = profiles.get(withdrawal.user_id);
             const customer =
@@ -162,24 +157,26 @@ export default async function AdminWithdrawalsPage({
 
             return (
               <li key={withdrawal.id}>
-                <Card>
-                  <CardContent className="space-y-3 py-4">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
+                <Card className="h-full">
+                  <CardContent className="flex h-full flex-col gap-3 p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
                         <p className="text-[0.9375rem] font-semibold text-ink-900">
                           <Money value={BigInt(withdrawal.amount_kobo)} decimals={0} />
                           <span className="ml-2 text-[0.75rem] font-medium text-muted">
                             {withdrawal.savings_plans?.name ?? "Savings plan"}
                           </span>
                         </p>
-                        <p className="mt-0.5 text-[0.625rem] text-subtle">
+                        <p className="mt-0.5 truncate text-[0.625rem] text-subtle">
                           {withdrawal.reference} · {customer} · requested {day(withdrawal.requested_at)}
                         </p>
                         {account ? (
                           <p className="mt-0.5 text-[0.625rem] text-subtle">
                             {account.bank_name} · {account.account_name} · ••••{account.account_last4}
                           </p>
-                        ) : null}
+                        ) : (
+                          <p className="mt-0.5 text-[0.625rem] text-danger-700">No bank account on file</p>
+                        )}
                       </div>
                       <Badge variant={VARIANT[withdrawal.status] ?? "neutral"}>
                         {withdrawal.status.replace(/_/g, " ")}
@@ -198,45 +195,54 @@ export default async function AdminWithdrawalsPage({
                       </p>
                     ) : null}
 
-                    {canApprove && decidable ? (
-                      <form action={decideWithdrawalAction} className="flex flex-wrap items-center gap-2">
-                        <input type="hidden" name="withdrawal_id" value={withdrawal.id} />
-                        <input
-                          name="reason"
-                          required
-                          minLength={10}
-                          placeholder="Reason (min 10 characters)"
-                          className="h-9 min-w-[12rem] flex-1 rounded-lg border border-line bg-surface px-2.5 text-[0.75rem]"
-                        />
-                        <Button type="submit" name="decision" value="approve" variant="primary" size="sm">
-                          Approve
-                        </Button>
-                        <Button type="submit" name="decision" value="reject" variant="danger" size="sm">
-                          Reject
-                        </Button>
-                      </form>
-                    ) : null}
+                    <div className="mt-auto space-y-2 border-t border-line pt-3">
+                      {canApprove && decidable ? (
+                        <form action={decideWithdrawalAction} className="flex flex-wrap items-center gap-2">
+                          <input type="hidden" name="withdrawal_id" value={withdrawal.id} />
+                          <input
+                            name="reason"
+                            required
+                            minLength={10}
+                            placeholder="Reason (min 10 characters)"
+                            className="h-9 min-w-[12rem] flex-1 rounded-lg border border-line bg-surface px-2.5 text-[0.75rem] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+                          />
+                          <Button type="submit" name="decision" value="approve" variant="primary" size="sm">
+                            Approve
+                          </Button>
+                          <Button type="submit" name="decision" value="reject" variant="danger" size="sm">
+                            Reject
+                          </Button>
+                        </form>
+                      ) : null}
 
-                    {canApprove && payable ? (
-                      <form action={markWithdrawalPaidAction} className="flex flex-wrap items-center gap-2">
-                        <input type="hidden" name="withdrawal_id" value={withdrawal.id} />
-                        <input
-                          name="provider_reference"
-                          required
-                          placeholder="Transfer reference"
-                          className="h-9 min-w-[12rem] flex-1 rounded-lg border border-line bg-surface px-2.5 text-[0.75rem]"
-                        />
-                        <button className={cn(buttonVariants({ variant: "dark", size: "sm" }))}>
-                          Mark paid
-                        </button>
-                      </form>
-                    ) : null}
+                      {canApprove && payable ? (
+                        <form action={markWithdrawalPaidAction} className="flex flex-wrap items-center gap-2">
+                          <input type="hidden" name="withdrawal_id" value={withdrawal.id} />
+                          <input
+                            name="provider_reference"
+                            required
+                            placeholder="Transfer reference"
+                            className="h-9 min-w-[12rem] flex-1 rounded-lg border border-line bg-surface px-2.5 text-[0.75rem] outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
+                          />
+                          <button className={cn(buttonVariants({ variant: "dark", size: "sm" }))}>
+                            Mark paid
+                          </button>
+                        </form>
+                      ) : null}
 
-                    {canApprove && withdrawal.status === "paid" ? (
-                      <p className="text-[0.625rem] text-subtle">
-                        Payout posted to the ledger. Nothing else is required.
-                      </p>
-                    ) : null}
+                      {!canApprove ? (
+                        <p className="text-[0.625rem] text-subtle">
+                          View only. Approval and payout require the{" "}
+                          <code className="text-[0.625rem]">withdrawals:approve</code> permission.
+                        </p>
+                      ) : null}
+
+                      {canApprove && withdrawal.status === "paid" ? (
+                        <p className="text-[0.625rem] text-subtle">
+                          Payout posted to the ledger. Nothing else is required.
+                        </p>
+                      ) : null}
+                    </div>
                   </CardContent>
                 </Card>
               </li>
@@ -245,10 +251,10 @@ export default async function AdminWithdrawalsPage({
         </ul>
       )}
 
-      <p className="text-[0.625rem] leading-relaxed text-subtle">
-        Approval reserves the request; recording the payout debits the customer's savings liability
+      <AdminNote icon={Wallet}>
+        Approval reserves the request; recording the payout debits the customer’s savings liability
         and credits cash. Both actions are audited with the actor and reason.
-      </p>
-    </div>
+      </AdminNote>
+    </AdminPage>
   );
 }

@@ -1,20 +1,56 @@
 import type { Metadata } from "next";
-import { ArrowRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  ArrowUpRight,
+  HandCoins,
+  LayoutDashboard,
+  PiggyBank,
+  Receipt,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Money } from "@/components/finance/money";
 import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/primitives";
+  AdminNote,
+  AdminPage,
+  AdminPageHeader,
+  AdminStat,
+  AdminStatGrid,
+} from "@/components/admin/admin-ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { getAdminAnalytics } from "@/server/admin/analytics";
 import { getPermissions, requireUser } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 
 export const metadata: Metadata = { title: "Portfolio overview", robots: { index: false } };
+
+const KPI_ICON: Record<string, LucideIcon> = {
+  users: Users,
+  kyc: ShieldCheck,
+  savers: PiggyBank,
+  savings: Wallet,
+  loans: HandCoins,
+  outstanding: Receipt,
+  exceptions: AlertTriangle,
+  fees: TrendingUp,
+};
+
+const KPI_TONE: Record<string, "brand" | "info" | "success" | "warning" | "danger"> = {
+  users: "brand",
+  kyc: "info",
+  savers: "brand",
+  savings: "success",
+  loans: "brand",
+  outstanding: "warning",
+  exceptions: "danger",
+  fees: "success",
+};
 
 function display(value: bigint | number | null, format: "count" | "money"): React.ReactNode {
   if (value === null) {
@@ -39,10 +75,7 @@ export default async function AdminOverviewPage() {
   }
 
   const { kpis, queues, flow } = await getAdminAnalytics(permissions);
-  const openQueues = queues.reduce(
-    (total, queue) => total + (queue.count ?? 0),
-    0,
-  );
+  const openQueues = queues.reduce((total, queue) => total + (queue.count ?? 0), 0);
   const maxFlow = flow.reduce(
     (max, day) =>
       max > day.disbursed && max > day.repaid ? max : day.disbursed > day.repaid ? day.disbursed : day.repaid,
@@ -50,23 +83,19 @@ export default async function AdminOverviewPage() {
   );
 
   return (
-    <div className="animate-rise">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[1.5rem] font-semibold tracking-[-0.02em] text-ink-900">
-            Portfolio overview
-          </h1>
-          <p className="mt-1 text-[0.8125rem] text-muted">
-            Operations, credit and finance health — every figure below comes from a database query.
-          </p>
-        </div>
-        <Badge variant="success">Live queries</Badge>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        eyebrow="Operations"
+        title="Portfolio overview"
+        description="Operations, credit and finance health — every figure below comes from a live database query."
+        icon={LayoutDashboard}
+        badges={<Badge variant="success">Live queries</Badge>}
+      />
 
       {canReadKyc ? (
         <Link
           href="/admin/kyc"
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 shadow-card transition-colors hover:border-line-strong hover:shadow-raised"
         >
           <div className="flex items-center gap-3">
             <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
@@ -83,26 +112,32 @@ export default async function AdminOverviewPage() {
           </div>
           <span className="inline-flex items-center gap-1 text-[0.75rem] font-semibold text-brand-700">
             Open queue
-            <ArrowRight className="size-3.5" aria-hidden />
+            <ArrowRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
           </span>
         </Link>
       ) : null}
 
-      <section aria-label="Key metrics" className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((kpi) => (
-          <Card key={kpi.key} className="p-4">
-            <p className="text-[0.625rem] font-medium uppercase tracking-[0.1em] text-subtle">
-              {kpi.label}
-            </p>
-            <p className="mt-2 text-[1.375rem] font-semibold leading-none text-ink-900">
-              {display(kpi.value, kpi.format)}
-            </p>
-            <p className="mt-2 text-[0.625rem] text-subtle">Source: {kpi.source}</p>
-          </Card>
-        ))}
-      </section>
+      <AdminStatGrid>
+        {kpis.map((kpi) => {
+          const Icon = KPI_ICON[kpi.key] ?? TrendingUp;
+          return (
+            <AdminStat
+              key={kpi.key}
+              icon={Icon}
+              label={kpi.label}
+              value={display(kpi.value, kpi.format)}
+              hint={`Source: ${kpi.source}`}
+              tone={KPI_TONE[kpi.key] ?? "neutral"}
+              href={kpi.href}
+            />
+          );
+        })}
+      </AdminStatGrid>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <CardHeader>
             <div>
@@ -116,17 +151,22 @@ export default async function AdminOverviewPage() {
           <CardContent>
             <ul className="divide-y divide-line">
               {queues.map((queue) => (
-                <li key={queue.key} className="flex items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="text-[0.8125rem] font-medium text-ink-900">{queue.label}</p>
-                    <p className="text-[0.6875rem] text-muted">{queue.detail}</p>
-                  </div>
+                <li key={queue.key}>
                   <Link
                     href={queue.href}
-                    className="inline-flex items-center gap-2 rounded-full bg-canvas px-2.5 py-1 text-[0.6875rem] font-semibold text-subtle ring-1 ring-line transition-colors hover:text-brand-700"
+                    className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-canvas"
                   >
-                    {queue.count === null ? "Restricted" : queue.count}
-                    <ArrowRight className="size-3" aria-hidden />
+                    <div>
+                      <p className="text-[0.8125rem] font-medium text-ink-900">{queue.label}</p>
+                      <p className="text-[0.6875rem] text-muted">{queue.detail}</p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-canvas px-2.5 py-1 text-[0.6875rem] font-semibold text-subtle ring-1 ring-line transition-colors group-hover:text-brand-700">
+                      {queue.count === null ? "Restricted" : queue.count}
+                      <ArrowRight
+                        className="size-3 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -142,6 +182,13 @@ export default async function AdminOverviewPage() {
                 Last 7 days, from ledger 1200 (loan receivable) entries.
               </p>
             </div>
+            <Link
+              href="/admin/finance"
+              className="inline-flex shrink-0 items-center gap-1 text-[0.6875rem] font-semibold text-brand-700 hover:underline"
+            >
+              Finance
+              <ArrowUpRight className="size-3" aria-hidden />
+            </Link>
           </CardHeader>
           <CardContent>
             {maxFlow === 0n ? (
@@ -187,10 +234,11 @@ export default async function AdminOverviewPage() {
         </Card>
       </div>
 
-      <p className="mt-6 text-[0.625rem] leading-relaxed text-subtle">
-        Metrics are scoped to your permissions: {permissions.length === 0 ? "none granted" : permissions.join(", ")}.
-        No sample figures are shown where data is unavailable.
-      </p>
-    </div>
+      <AdminNote icon={ShieldCheck}>
+        Metrics are scoped to your permissions:{" "}
+        {permissions.length === 0 ? "none granted" : permissions.join(", ")}. No sample figures are
+        shown where data is unavailable.
+      </AdminNote>
+    </AdminPage>
   );
 }
